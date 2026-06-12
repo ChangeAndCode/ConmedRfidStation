@@ -8,7 +8,9 @@ public sealed record Gs1OrderCatalogResolution(
     string PartNumber,
     string? Gtin,
     string? RfidProgram,
-    string? PartConfigId = null);
+    string? PartConfigId = null,
+    string? ExpectedLot = null,
+    string? ExpectedManufactureDate = null);
 
 public sealed class ServiceOrderGs1CatalogService
 {
@@ -45,7 +47,9 @@ public sealed class ServiceOrderGs1CatalogService
             ServiceOrderReadingModes.SingleScan,
             config.PartNumber,
             parsed.Gtin,
-            config.RfidProgram);
+            config.RfidProgram,
+            ExpectedLot: parsed.Lot,
+            ExpectedManufactureDate: parsed.ManufactureDate);
     }
 
     public async Task<Gs1OrderCatalogResolution> ResolveDoubleScanAsync(
@@ -70,7 +74,7 @@ public sealed class ServiceOrderGs1CatalogService
 
         var config = configs[0];
         var resolved = PartConfigRepository.ResolveDoubleScanConfig(config);
-        _ = Gs1Parser.ParseDoubleScanReading(
+        var parsedDouble = Gs1Parser.ParseDoubleScanReading(
             new DoubleScanValidationConfig(resolved.ExpectedGtin, resolved.ExpectedLotLength),
             firstScan.FirstBarcodeRaw,
             secondBarcodeRaw.Trim());
@@ -80,7 +84,9 @@ public sealed class ServiceOrderGs1CatalogService
             resolved.PartNumber,
             resolved.ExpectedGtin,
             resolved.RfidProgram,
-            resolved.PartConfigId);
+            resolved.PartConfigId,
+            ExpectedLot: parsedDouble.Lot,
+            ExpectedManufactureDate: parsedDouble.ManufactureDate);
     }
 
     public async Task<Gs1OrderCatalogResolution> ResolveManualAsync(

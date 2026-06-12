@@ -15,7 +15,9 @@ public sealed record CreateServiceOrderInput(
     string? PartNumber,
     string? Gtin,
     string? RfidProgram,
-    string? Notes);
+    string? Notes,
+    string? ExpectedLot = null,
+    string? ExpectedManufactureDate = null);
 
 public sealed record UpdateServiceOrderInput(
     int? Quantity,

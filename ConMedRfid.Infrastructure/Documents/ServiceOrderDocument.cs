@@ -29,6 +29,8 @@ public sealed class ServiceOrderDocument
     public string? PartNumber { get; set; }
     public string? Gtin { get; set; }
     public string? RfidProgram { get; set; }
+    public string? ExpectedLot { get; set; }
+    public string? ExpectedManufactureDate { get; set; }
     public int Quantity { get; set; }
     public string Status { get; set; } = ServiceOrderStatuses.Open;
     public string? Notes { get; set; }

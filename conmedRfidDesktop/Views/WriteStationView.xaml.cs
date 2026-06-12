@@ -98,6 +98,7 @@ public partial class WriteStationView : UserControl
         }
 
         ApplyLockedPartFields(_lockedPartOption);
+        ApplyOrderCaptureFields(_activeOrder.Order);
 
         if (refreshStatus)
         {
@@ -123,6 +124,7 @@ public partial class WriteStationView : UserControl
         ActivePartTextBlock.Text = "—";
         ProgrammingCounterTextBlock.Text = "0 / 0";
         ProgrammingRemainingTextBlock.Text = "Faltan 0 por grabar";
+        ResetCaptureFields();
         UpdateActionButtons();
     }
 
@@ -174,6 +176,38 @@ public partial class WriteStationView : UserControl
         BackendPartTextBox.Text = option.BackendPartNumber;
         InitLifeTextBox.Text = option.InitialLifeMinutes.ToString();
         RemLifeTextBox.Text = option.RemainingLifeMinutes.ToString();
+    }
+
+    private void ApplyOrderCaptureFields(ServiceOrderDocument order)
+    {
+        var lockCapture = ShouldLockCaptureFields(order);
+
+        if (lockCapture)
+        {
+            LotTextBox.Text = order.ExpectedLot!;
+            DateCodeTextBox.Text = order.ExpectedManufactureDate!;
+        }
+        else
+        {
+            LotTextBox.Clear();
+            DateCodeTextBox.Clear();
+        }
+
+        LotTextBox.IsReadOnly = lockCapture;
+        DateCodeTextBox.IsReadOnly = lockCapture;
+    }
+
+    private static bool ShouldLockCaptureFields(ServiceOrderDocument order) =>
+        order.ReadingMode is ServiceOrderReadingModes.SingleScan or ServiceOrderReadingModes.DoubleScan
+        && !string.IsNullOrWhiteSpace(order.ExpectedLot)
+        && !string.IsNullOrWhiteSpace(order.ExpectedManufactureDate);
+
+    private void ResetCaptureFields()
+    {
+        LotTextBox.Clear();
+        DateCodeTextBox.Clear();
+        LotTextBox.IsReadOnly = false;
+        DateCodeTextBox.IsReadOnly = false;
     }
 
     private void RefreshPorts_Click(object sender, RoutedEventArgs e) => RefreshPorts();
@@ -257,8 +291,12 @@ public partial class WriteStationView : UserControl
 
             _lastRecordId = savedRecord.Id;
             _capturedRecordId = null;
-            LotTextBox.Clear();
-            DateCodeTextBox.Clear();
+            if (!LotTextBox.IsReadOnly)
+            {
+                LotTextBox.Clear();
+                DateCodeTextBox.Clear();
+            }
+
             await ReloadDataAsync(refreshStatus: false);
             UpdateProgrammingCounter();
             UpdateActionButtons();

@@ -158,7 +158,9 @@ public partial class ServiceOrdersView : UserControl
                 partNumber,
                 CreateGtinCombo.SelectedItem is GtinDocument gtin ? gtin.Value : null,
                 CreateProgramCombo.SelectedItem is RfidProgramDocument program ? program.Value : null,
-                CreateNotesTextBox.Text);
+                CreateNotesTextBox.Text,
+                _createCatalogResolution?.ExpectedLot,
+                _createCatalogResolution?.ExpectedManufactureDate);
 
             var created = await _orders.CreateAsync(input, AppSession.CurrentActor);
             SetStatus($"Orden creada: {created.Folio}", Brushes.DarkGreen);

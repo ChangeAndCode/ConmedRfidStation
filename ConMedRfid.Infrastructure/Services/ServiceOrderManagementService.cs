@@ -93,6 +93,8 @@ public sealed class ServiceOrderManagementService
             PartNumber = catalog.PartNumber,
             Gtin = catalog.Gtin,
             RfidProgram = catalog.RfidProgram,
+            ExpectedLot = NormalizeOptionalCaptureField(input.ExpectedLot),
+            ExpectedManufactureDate = NormalizeOptionalCaptureField(input.ExpectedManufactureDate),
             Quantity = input.Quantity,
             Status = ServiceOrderStatuses.Open,
             Notes = string.IsNullOrWhiteSpace(input.Notes) ? null : input.Notes.Trim(),
@@ -343,5 +345,11 @@ public sealed class ServiceOrderManagementService
             order.CreatedByUserId = actor.UserId;
             order.CreatedByUsername = actor.Username;
         }
+    }
+
+    private static string? NormalizeOptionalCaptureField(string? value)
+    {
+        var normalized = value?.Trim();
+        return string.IsNullOrWhiteSpace(normalized) ? null : normalized;
     }
 }
