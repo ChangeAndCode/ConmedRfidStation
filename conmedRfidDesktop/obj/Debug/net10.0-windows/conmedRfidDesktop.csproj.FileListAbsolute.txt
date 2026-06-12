@@ -55,3 +55,10 @@ c:\Conmed\conmedRfidDesktop\conmedRfidDesktop\obj\Debug\net10.0-windows\Views\Wr
 c:\Conmed\conmedRfidDesktop\conmedRfidDesktop\obj\Debug\net10.0-windows\Views\ReadStationView.g.cs
 c:\Conmed\conmedRfidDesktop\conmedRfidDesktop\obj\Debug\net10.0-windows\Views\WriteStationView.g.cs
 c:\Conmed\conmedRfidDesktop\conmedRfidDesktop\obj\Debug\net10.0-windows\GeneratedInternalTypeHelper.g.cs
+C:\Conmed\conmedRfidDesktop\conmedRfidDesktop\obj\Debug\net10.0-windows\conmedRfidDesktop.sourcelink.json
+C:\Conmed\conmedRfidDesktop\conmedRfidDesktop\obj\Debug\net10.0-windows\Views\ServiceOrdersView.baml
+C:\Conmed\conmedRfidDesktop\conmedRfidDesktop\obj\Debug\net10.0-windows\Views\ServiceOrdersView.g.cs
+C:\Conmed\conmedRfidDesktop\conmedRfidDesktop\obj\Debug\net10.0-windows\LoginWindow.baml
+C:\Conmed\conmedRfidDesktop\conmedRfidDesktop\obj\Debug\net10.0-windows\Views\UsersView.baml
+C:\Conmed\conmedRfidDesktop\conmedRfidDesktop\obj\Debug\net10.0-windows\LoginWindow.g.cs
+C:\Conmed\conmedRfidDesktop\conmedRfidDesktop\obj\Debug\net10.0-windows\Views\UsersView.g.cs

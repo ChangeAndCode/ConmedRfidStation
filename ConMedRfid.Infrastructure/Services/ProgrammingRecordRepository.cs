@@ -111,6 +111,100 @@ public sealed class ProgrammingRecordRepository
         return document;
     }
 
+    public async Task<ProgrammingRecordDocument> CreateFromManualReadAsync(
+        ManualReadDocument read,
+        CancellationToken cancellationToken = default)
+    {
+        var now = DateTime.UtcNow;
+        var document = new ProgrammingRecordDocument
+        {
+            Mode = ProgrammingRecordModes.Manual,
+            SourceType = ProgrammingRecordSourceTypes.ManualRead,
+            SourceReadId = read.Id,
+            ServiceOrderId = read.ServiceOrderId,
+            ServiceOrderFolio = read.ServiceOrder,
+            PartNumber = read.PartNumber,
+            RfidProgram = read.RfidProgram,
+            Gtin = read.Gtin,
+            Lot = read.Lot,
+            ManufactureDate = read.ManufactureDate,
+            RawSourceData = string.IsNullOrWhiteSpace(read.RawReference)
+                ? new ProgrammingRawSourceDocument()
+                : new ProgrammingRawSourceDocument { RawReference = read.RawReference },
+            Notes = read.Notes,
+            CreatedBy = read.CreatedBy,
+            Status = read.Status,
+            CreatedAt = now,
+            UpdatedAt = now,
+        };
+
+        await _context.ProgrammingRecords.InsertOneAsync(document, cancellationToken: cancellationToken);
+        return document;
+    }
+
+    public async Task<ProgrammingRecordDocument> CreateFromSingleScanReadAsync(
+        SingleScanReadDocument read,
+        CancellationToken cancellationToken = default)
+    {
+        var now = DateTime.UtcNow;
+        var document = new ProgrammingRecordDocument
+        {
+            Mode = ProgrammingRecordModes.SingleScan,
+            SourceType = ProgrammingRecordSourceTypes.SingleScanRead,
+            SourceReadId = read.Id,
+            ServiceOrderId = read.ServiceOrderId,
+            ServiceOrderFolio = read.ServiceOrder,
+            PartNumber = read.PartNumber,
+            RfidProgram = read.RfidProgram,
+            Gtin = read.Gtin,
+            Lot = read.Lot,
+            ManufactureDate = read.ManufactureDate,
+            RawSourceData = new ProgrammingRawSourceDocument { RawScan = read.RawScan.Trim() },
+            Notes = read.Notes,
+            CreatedBy = read.CreatedBy,
+            Status = read.Status,
+            CreatedAt = now,
+            UpdatedAt = now,
+        };
+
+        await _context.ProgrammingRecords.InsertOneAsync(document, cancellationToken: cancellationToken);
+        return document;
+    }
+
+    public async Task<ProgrammingRecordDocument> CreateFromDoubleScanReadAsync(
+        DoubleScanReadDocument read,
+        CancellationToken cancellationToken = default)
+    {
+        var now = DateTime.UtcNow;
+        var document = new ProgrammingRecordDocument
+        {
+            Mode = ProgrammingRecordModes.DoubleScan,
+            SourceType = ProgrammingRecordSourceTypes.DoubleScanRead,
+            SourceReadId = read.Id,
+            ServiceOrderId = read.ServiceOrderId,
+            ServiceOrderFolio = read.ServiceOrder,
+            PartConfigId = read.PartConfigId,
+            PartNumber = read.PartNumber,
+            RfidProgram = read.RfidProgram,
+            Gtin = read.Gtin,
+            Lot = read.Lot,
+            ManufactureDate = read.ManufactureDate,
+            RawSourceData = new ProgrammingRawSourceDocument
+            {
+                FirstBarcodeRaw = read.FirstBarcodeRaw.Trim(),
+                SecondBarcodeRaw = read.SecondBarcodeRaw.Trim(),
+            },
+            Notes = read.Notes,
+            CreatedBy = read.CreatedBy,
+            Status = read.Status,
+            CreatedAt = now,
+            UpdatedAt = now,
+        };
+
+        await _context.ProgrammingRecords.InsertOneAsync(document, cancellationToken: cancellationToken);
+        return document;
+    }
+
     public async Task MarkVerifiedAsync(
         string id,
         CancellationToken cancellationToken = default)

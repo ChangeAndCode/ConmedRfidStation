@@ -9,9 +9,27 @@
         Height="640"
         Width="980"
         MinHeight="560"
-        MinWidth="860">
-    <TabControl Margin="8">
-        <TabItem Header="Prueba COM">
+        MinWidth="860"
+        Loaded="MainWindow_Loaded">
+    <DockPanel Margin="8">
+        <Border DockPanel.Dock="Top"
+                Margin="0,0,0,8"
+                Padding="10,8"
+                CornerRadius="4"
+                Background="#FFF4F4F5">
+            <DockPanel>
+                <Button Content="Cerrar sesion"
+                        DockPanel.Dock="Right"
+                        Padding="12,6"
+                        Click="Logout_Click"/>
+                <TextBlock x:Name="SessionTextBlock"
+                           VerticalAlignment="Center"
+                           FontWeight="SemiBold"/>
+            </DockPanel>
+        </Border>
+
+        <TabControl x:Name="MainTabControl">
+        <TabItem x:Name="ComTestTab" Header="Prueba COM">
             <Grid Margin="16">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
@@ -99,5 +117,14 @@
         <TabItem Header="Verificacion">
             <views:ReadStationView/>
         </TabItem>
-    </TabControl>
+
+        <TabItem x:Name="OrdersTab" Header="Ordenes">
+            <views:ServiceOrdersView/>
+        </TabItem>
+
+        <TabItem x:Name="UsersTab" Header="Usuarios">
+            <views:UsersView/>
+        </TabItem>
+        </TabControl>
+    </DockPanel>
 </Window>

@@ -13,3 +13,4 @@ c:\Conmed\conmedRfidDesktop\ConMedRfid.Infrastructure\obj\Debug\net10.0\ConMedRf
 c:\Conmed\conmedRfidDesktop\ConMedRfid.Infrastructure\obj\Debug\net10.0\refint\ConMedRfid.Infrastructure.dll
 c:\Conmed\conmedRfidDesktop\ConMedRfid.Infrastructure\obj\Debug\net10.0\ConMedRfid.Infrastructure.pdb
 c:\Conmed\conmedRfidDesktop\ConMedRfid.Infrastructure\obj\Debug\net10.0\ref\ConMedRfid.Infrastructure.dll
+C:\Conmed\conmedRfidDesktop\ConMedRfid.Infrastructure\obj\Debug\net10.0\ConMedRfid.Infrastructure.sourcelink.json

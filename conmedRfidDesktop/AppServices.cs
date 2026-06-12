@@ -14,6 +14,12 @@ public static class AppServices
     public static ServiceOrderRepository ServiceOrders { get; } = new(MongoContext);
     public static ProgrammingRecordRepository ProgrammingRecords { get; } = new(MongoContext);
     public static PartConfigCatalogService PartConfigCatalog { get; } = new(PartConfigs);
+    public static CaptureReadService CaptureReads { get; } = new(MongoContext);
+    public static CatalogRepository Catalog { get; } = new(MongoContext);
+    public static ServiceOrderManagementService ServiceOrderManagement { get; } = new(MongoContext);
+    public static ServiceOrderChangeRequestService ServiceOrderChangeRequests { get; } = new(MongoContext);
+    public static AuthService Auth { get; } = new(MongoContext);
+    public static UserManagementService UserManagement { get; } = new(MongoContext);
 
     public static TagProgrammingService CreateProgrammingService(RfidSerialService rfid) =>
         new(rfid);

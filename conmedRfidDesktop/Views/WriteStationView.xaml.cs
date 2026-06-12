@@ -13,7 +13,7 @@ public partial class WriteStationView : UserControl
     private readonly RfidSerialService _rfid = new();
     private readonly TagProgrammingService _programming;
     private readonly PartConfigCatalogService _partCatalog = AppServices.PartConfigCatalog;
-    private readonly ServiceOrderRepository _serviceOrders = AppServices.ServiceOrders;
+    private readonly ServiceOrderManagementService _serviceOrders = AppServices.ServiceOrderManagement;
     private readonly ProgrammingRecordRepository _records = AppServices.ProgrammingRecords;
     private List<PartConfigOption> _partOptions = [];
     private TagProgrammingSessionValues? _lastSession;
@@ -37,7 +37,7 @@ public partial class WriteStationView : UserControl
         try
         {
             _partOptions = await _partCatalog.LoadLegacyOptionsAsync();
-            var orders = await _serviceOrders.ListOpenAsync();
+            var orders = await _serviceOrders.ListAvailableForProgrammingAsync();
 
             PartNumberCombo.ItemsSource = _partOptions;
             ServiceOrderCombo.ItemsSource = orders;
@@ -130,7 +130,7 @@ public partial class WriteStationView : UserControl
 
             _programming.WritePreparedPayload(tagId, session.PayloadHex);
 
-            var serviceOrder = ServiceOrderCombo.SelectedItem as ServiceOrderDocument;
+            var serviceOrder = (ServiceOrderCombo.SelectedItem as ServiceOrderProgrammingOption)?.Order;
             var savedRecord = await _records.CompleteProgrammingAsync(new CompleteProgrammingRecordInput(
                 null,
                 session.BackendPartNumber,

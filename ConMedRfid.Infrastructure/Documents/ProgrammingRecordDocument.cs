@@ -10,6 +10,25 @@ public static class ProgrammingRecordStatuses
     public const string Verified = "verified";
 }
 
+public static class ProgrammingRecordModes
+{
+    public const string Manual = "manual";
+    public const string SingleScan = "single_scan";
+    public const string DoubleScan = "double_scan";
+}
+
+public static class ProgrammingRecordSourceTypes
+{
+    public const string ManualRead = "manual_read";
+    public const string SingleScanRead = "single_scan_read";
+    public const string DoubleScanRead = "double_scan_read";
+}
+
+public static class ProgrammingConnectionMethods
+{
+    public const string SerialPort = "serial_port";
+}
+
 [BsonIgnoreExtraElements]
 public sealed class ProgrammingConnectionDocument
 {
@@ -31,9 +50,41 @@ public sealed class ProgrammingRfidDocument
 }
 
 [BsonIgnoreExtraElements]
+public sealed class ProgrammingRawSourceDocument
+{
+    public string? RawReference { get; set; }
+    public string? RawScan { get; set; }
+    public string? FirstBarcodeRaw { get; set; }
+    public string? SecondBarcodeRaw { get; set; }
+}
+
+[BsonIgnoreExtraElements]
+public sealed class ProgrammingVerificationRfidPayloadDocument
+{
+    public string PartNumber { get; set; } = string.Empty;
+    public string RawPartNumber { get; set; } = string.Empty;
+    public string Lot { get; set; } = string.Empty;
+    public string ManufactureDate { get; set; } = string.Empty;
+    public string TagId { get; set; } = string.Empty;
+}
+
+[BsonIgnoreExtraElements]
+public sealed class ProgrammingVerificationDocument
+{
+    public string? RawReference { get; set; }
+    public string? RawScan { get; set; }
+    public string? FirstBarcodeRaw { get; set; }
+    public string? SecondBarcodeRaw { get; set; }
+    public string? TagId { get; set; }
+    public string? RfidPayloadText { get; set; }
+    public ProgrammingVerificationRfidPayloadDocument? RfidPayload { get; set; }
+}
+
+[BsonIgnoreExtraElements]
 public sealed class ProgrammingExecutionDocument
 {
     public ProgrammingConnectionDocument Connection { get; set; } = new();
+    public string? Notes { get; set; }
     public string? ProgrammedBy { get; set; }
     public ProgrammingRfidDocument Rfid { get; set; } = new();
 }
@@ -56,10 +107,16 @@ public sealed class ProgrammingRecordDocument
     public string? Gtin { get; set; }
     public string? Lot { get; set; }
     public string? ManufactureDate { get; set; }
+    public ProgrammingRawSourceDocument RawSourceData { get; set; } = new();
+    public ProgrammingVerificationDocument? VerificationData { get; set; }
+    public string? VerificationMatchedBy { get; set; }
+    public string? VerificationNotes { get; set; }
     public string Status { get; set; } = ProgrammingRecordStatuses.Captured;
     public DateTime? ProgrammedAt { get; set; }
     public DateTime? VerifiedAt { get; set; }
     public ProgrammingExecutionDocument? ProgrammingData { get; set; }
+    public string? Notes { get; set; }
+    public string? CreatedBy { get; set; }
     public DateTime? CreatedAt { get; set; }
     public DateTime? UpdatedAt { get; set; }
 }

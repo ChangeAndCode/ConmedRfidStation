@@ -2,6 +2,7 @@
 using System.Windows.Controls;
 using System.Windows.Media;
 using ConMedRfid.Core.Rfid;
+using ConMedRfid.Infrastructure.Documents;
 
 namespace conmedRfidDesktop;
 
@@ -14,6 +15,39 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         RefreshPorts();
+    }
+
+    private void MainWindow_Loaded(object sender, RoutedEventArgs e) => ApplyRoleAccess();
+
+    private void ApplyRoleAccess()
+    {
+        var user = AppSession.Current;
+        if (user is null)
+        {
+            return;
+        }
+
+        SessionTextBlock.Text = $"Sesion: {user.Username} ({user.Role})";
+        Title = $"ConMed RFID Desktop — {user.Username}";
+
+        var isAdmin = string.Equals(user.Role, UserRoles.Admin, StringComparison.Ordinal);
+        ComTestTab.Visibility = isAdmin ? Visibility.Visible : Visibility.Collapsed;
+        UsersTab.Visibility = isAdmin ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void Logout_Click(object sender, RoutedEventArgs e)
+    {
+        AppSession.Clear();
+        Hide();
+
+        if (App.ShowLogin())
+        {
+            ApplyRoleAccess();
+            Show();
+            return;
+        }
+
+        Close();
     }
 
     private void RefreshPorts_Click(object sender, RoutedEventArgs e) => RefreshPorts();
