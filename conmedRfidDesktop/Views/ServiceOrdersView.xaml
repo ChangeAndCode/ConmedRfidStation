@@ -133,6 +133,7 @@
                         <ComboBox x:Name="CreateGtinCombo"
                                   Grid.Row="3" Grid.Column="4"
                                   DisplayMemberPath="Value"
+                                  IsEnabled="False"
                                   Margin="0,0,0,8"/>
 
                         <TextBlock x:Name="CreateProgramLabel"
@@ -141,6 +142,7 @@
                         <ComboBox x:Name="CreateProgramCombo"
                                   Grid.Row="4" Grid.Column="1"
                                   DisplayMemberPath="Value"
+                                  IsEnabled="False"
                                   Margin="0,0,0,8"/>
 
                         <TextBlock Grid.Row="5" Grid.Column="0" Text="Notas:" VerticalAlignment="Center" Margin="0,0,8,0"/>
