@@ -4,6 +4,26 @@ using Xunit;
 
 namespace ConMedRfid.Tests;
 
+public sealed class VerificationReportSupervisorTests
+{
+    [Fact]
+    public void ResolveOrderSupervisorName_UsesCreatedByUsername()
+    {
+        var order = new ServiceOrderDocument { CreatedByUsername = "supervisor" };
+
+        Assert.Equal("supervisor", VerificationReportService.ResolveOrderSupervisorName(order));
+    }
+
+    [Fact]
+    public void ResolveOrderSupervisorName_ThrowsWhenMissing()
+    {
+        var order = new ServiceOrderDocument();
+
+        Assert.Throws<InvalidOperationException>(() =>
+            VerificationReportService.ResolveOrderSupervisorName(order));
+    }
+}
+
 public sealed class VerificationReportServiceTests
 {
     [Theory]

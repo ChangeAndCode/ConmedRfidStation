@@ -1974,11 +1974,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Conmed\\conmedRfidDesktop\\ConMedRfid.Infrastructure\\ConMedRfid.Infrastructure.csproj",
+      "projectUniqueName": "c:\\Conmed\\conmedRfidDesktop\\ConMedRfid.Infrastructure\\ConMedRfid.Infrastructure.csproj",
       "projectName": "ConMedRfid.Infrastructure",
-      "projectPath": "C:\\Conmed\\conmedRfidDesktop\\ConMedRfid.Infrastructure\\ConMedRfid.Infrastructure.csproj",
+      "projectPath": "c:\\Conmed\\conmedRfidDesktop\\ConMedRfid.Infrastructure\\ConMedRfid.Infrastructure.csproj",
       "packagesPath": "C:\\Users\\rober\\.nuget\\packages\\",
-      "outputPath": "C:\\Conmed\\conmedRfidDesktop\\ConMedRfid.Infrastructure\\obj\\",
+      "outputPath": "c:\\Conmed\\conmedRfidDesktop\\ConMedRfid.Infrastructure\\obj\\",
       "projectStyle": "PackageReference",
       "configFilePaths": [
         "C:\\Users\\rober\\AppData\\Roaming\\NuGet\\NuGet.Config",

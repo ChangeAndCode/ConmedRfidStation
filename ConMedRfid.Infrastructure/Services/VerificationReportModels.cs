@@ -36,7 +36,17 @@ public sealed record UpdateVerificationReportStatusInput(
 public sealed record VerificationReportListFilters(
     string? ServiceOrderId = null,
     string? ServiceOrderFolio = null,
-    string? Status = null);
+    string? Status = null,
+    string? PartNumber = null,
+    DateOnly? CreatedOn = null,
+    DateOnly? CreatedFrom = null,
+    DateOnly? CreatedTo = null,
+    string? Shift = null);
+
+public sealed record ServiceOrderReportEligibility(
+    ServiceOrderDocument Order,
+    ServiceOrderProgress Progress,
+    VerificationReportDocument? ExistingReport);
 
 public sealed record ResolvedReportRepresentativeNames(
     string ManufacturingRepresentativeName,

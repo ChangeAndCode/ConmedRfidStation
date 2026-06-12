@@ -6,83 +6,237 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <TextBlock Grid.Row="0"
-                   Text="Reportes de verificacion"
-                   FontSize="18"
-                   FontWeight="SemiBold"
-                   Margin="0,0,0,12"/>
-
-        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,12">
-            <TextBlock Text="Status:" VerticalAlignment="Center" Margin="0,0,8,0"/>
-            <ComboBox x:Name="FilterStatusCombo"
-                      Width="180"
-                      Margin="0,0,12,0"
-                      SelectionChanged="FilterStatusCombo_SelectionChanged"/>
-            <Button Content="Actualizar"
-                    Padding="12,6"
-                    Click="Refresh_Click"/>
+        <StackPanel Grid.Row="0" Margin="0,0,0,12">
+            <TextBlock Text="Reportes de verificacion"
+                       FontSize="20"
+                       FontWeight="SemiBold"/>
+            <TextBlock Text="Consulta reportes por orden, imprime el consolidado diario por numero de parte o revisa cada folio."
+                       Margin="0,4,0,0"
+                       Foreground="#FF5B6470"/>
         </StackPanel>
 
+        <Border x:Name="EligibleOrdersPanel"
+                Grid.Row="1"
+                Margin="0,0,0,12"
+                Padding="14"
+                CornerRadius="8"
+                Background="#FFEFF6FF"
+                BorderBrush="#FFBFDBFE"
+                BorderThickness="1"
+                Visibility="Collapsed">
+            <StackPanel>
+                <TextBlock Text="Ordenes cerradas listas para reporte"
+                           FontWeight="SemiBold"/>
+                <TextBlock Text="Si ya completaste la verificacion, genera el reporte aqui. El responsable sera el supervisor que creo la orden."
+                           Margin="0,4,0,8"
+                           TextWrapping="Wrap"
+                           Foreground="#FF5B6470"/>
+                <DataGrid x:Name="EligibleOrdersGrid"
+                          AutoGenerateColumns="False"
+                          IsReadOnly="True"
+                          SelectionMode="Single"
+                          HeadersVisibility="Column"
+                          GridLinesVisibility="Horizontal"
+                          MaxHeight="140"
+                          BorderBrush="#FFBFDBFE"
+                          BorderThickness="1">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Folio" Binding="{Binding Folio}" Width="150"/>
+                        <DataGridTextColumn Header="Part" Binding="{Binding PartNumber}" Width="110"/>
+                        <DataGridTextColumn Header="Verificados" Binding="{Binding VerifiedDisplay}" Width="90"/>
+                        <DataGridTextColumn Header="Supervisor" Binding="{Binding SupervisorDisplay}" Width="110"/>
+                        <DataGridTextColumn Header="Reporte" Binding="{Binding ReportStatusDisplay}" Width="120"/>
+                        <DataGridTemplateColumn Header="Accion" Width="120">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Button Content="Generar"
+                                            Padding="10,4"
+                                            IsEnabled="{Binding CanGenerate}"
+                                            Click="GenerateReport_Click"/>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </StackPanel>
+        </Border>
+
+        <Border Grid.Row="2"
+                Margin="0,0,0,12"
+                Padding="14"
+                CornerRadius="8"
+                Background="#FFF8F8F8"
+                BorderBrush="#FFE4E4E7"
+                BorderThickness="1">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="180"/>
+                    <ColumnDefinition Width="16"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="180"/>
+                    <ColumnDefinition Width="16"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="180"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <TextBlock Grid.Row="0" Grid.Column="0"
+                           Text="Part:"
+                           VerticalAlignment="Center"
+                           Margin="0,0,8,10"/>
+                <ComboBox x:Name="FilterPartCombo"
+                          Grid.Row="0" Grid.Column="1"
+                          Margin="0,0,0,10"/>
+
+                <TextBlock Grid.Row="0" Grid.Column="3"
+                           Text="Status:"
+                           VerticalAlignment="Center"
+                           Margin="0,0,8,10"/>
+                <ComboBox x:Name="FilterStatusCombo"
+                          Grid.Row="0" Grid.Column="4"
+                          Margin="0,0,0,10"/>
+
+                <TextBlock Grid.Row="0" Grid.Column="6"
+                           Text="Turno:"
+                           VerticalAlignment="Center"
+                           Margin="0,0,8,10"/>
+                <ComboBox x:Name="FilterShiftCombo"
+                          Grid.Row="0" Grid.Column="7"
+                          DisplayMemberPath="Label"
+                          SelectedValuePath="Id"
+                          Margin="0,0,0,10"/>
+
+                <TextBlock Grid.Row="1" Grid.Column="0"
+                           Text="Dia:"
+                           VerticalAlignment="Center"
+                           Margin="0,0,8,0"/>
+                <DatePicker x:Name="FilterDayPicker"
+                            Grid.Row="1" Grid.Column="1"
+                            SelectedDateChanged="FilterDate_Changed"/>
+
+                <TextBlock Grid.Row="1" Grid.Column="3"
+                           Text="Desde:"
+                           VerticalAlignment="Center"
+                           Margin="0,0,8,0"/>
+                <DatePicker x:Name="FilterFromPicker"
+                            Grid.Row="1" Grid.Column="4"
+                            SelectedDateChanged="FilterDate_Changed"/>
+
+                <TextBlock Grid.Row="1" Grid.Column="6"
+                           Text="Hasta:"
+                           VerticalAlignment="Center"
+                           Margin="0,0,8,0"/>
+                <DatePicker x:Name="FilterToPicker"
+                            Grid.Row="1" Grid.Column="7"
+                            SelectedDateChanged="FilterDate_Changed"/>
+
+                <StackPanel Grid.Row="1" Grid.Column="8"
+                            Orientation="Horizontal"
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Center">
+                    <Button Content="Buscar"
+                            Padding="14,7"
+                            Margin="0,0,8,0"
+                            Click="Search_Click"/>
+                    <Button Content="Reporte diario"
+                            Padding="14,7"
+                            Margin="0,0,8,0"
+                            Click="DailyReport_Click"/>
+                    <Button Content="Limpiar"
+                            Padding="14,7"
+                            Click="ClearFilters_Click"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
         <DataGrid x:Name="ReportsGrid"
-                  Grid.Row="2"
+                  Grid.Row="3"
                   AutoGenerateColumns="False"
                   IsReadOnly="True"
                   SelectionMode="Single"
-                  SelectionChanged="ReportsGrid_SelectionChanged">
+                  SelectionChanged="ReportsGrid_SelectionChanged"
+                  GridLinesVisibility="Horizontal"
+                  HeadersVisibility="Column"
+                  AlternatingRowBackground="#FFF9FAFB"
+                  RowBackground="White"
+                  BorderBrush="#FFE4E4E7"
+                  BorderThickness="1">
             <DataGrid.Columns>
                 <DataGridTextColumn Header="Folio" Binding="{Binding Folio}" Width="150"/>
-                <DataGridTextColumn Header="Part" Binding="{Binding PartNumber}" Width="120"/>
+                <DataGridTextColumn Header="Part" Binding="{Binding PartNumber}" Width="110"/>
                 <DataGridTextColumn Header="Lote" Binding="{Binding Lot}" Width="100"/>
+                <DataGridTextColumn Header="Fecha mfg" Binding="{Binding ManufactureDate}" Width="90"/>
                 <DataGridTextColumn Header="Qty" Binding="{Binding Quantity}" Width="50"/>
-                <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="120"/>
-                <DataGridTextColumn Header="Creado" Binding="{Binding CreatedAtDisplay}" Width="140"/>
+                <DataGridTextColumn Header="Status" Binding="{Binding StatusDisplay}" Width="150"/>
+                <DataGridTextColumn Header="Generado" Binding="{Binding CreatedAtDisplay}" Width="150"/>
             </DataGrid.Columns>
         </DataGrid>
 
         <TextBlock x:Name="SummaryTextBlock"
-                   Grid.Row="3"
-                   Margin="0,8,0,8"/>
+                   Grid.Row="4"
+                   Margin="0,10,0,8"
+                   FontWeight="SemiBold"/>
 
-        <Border Grid.Row="4"
-                Padding="12"
+        <Border Grid.Row="5"
+                Padding="14"
                 Background="#FFF4F4F5"
-                CornerRadius="4">
+                CornerRadius="8"
+                BorderBrush="#FFE4E4E7"
+                BorderThickness="1">
             <StackPanel>
+                <TextBlock Text="Detalle del reporte"
+                           FontWeight="SemiBold"
+                           Margin="0,0,0,8"/>
                 <TextBlock x:Name="SelectedDetailTextBlock"
                            TextWrapping="Wrap"
-                           Margin="0,0,0,8"/>
+                           Margin="0,0,0,10"
+                           Foreground="#FF3F3F46"/>
+
+                <StackPanel x:Name="InterruptionPickerPanel"
+                            Visibility="Collapsed"
+                            Margin="0,0,0,10">
+                    <TextBlock Text="Motivo de interrupcion:" Margin="0,0,0,4"/>
+                    <ComboBox x:Name="InterruptionCombo"
+                              DisplayMemberPath="Title"
+                              MinWidth="280"/>
+                </StackPanel>
 
                 <WrapPanel>
                     <Button x:Name="PrintButton"
                             Content="Imprimir"
-                            Padding="12,6"
-                            Margin="0,0,8,8"
+                            Padding="14,7"
+                            Margin="0,0,8,0"
                             Click="Print_Click"/>
                     <Button x:Name="MarkPrintedButton"
                             Content="Marcar impreso"
-                            Padding="12,6"
-                            Margin="0,0,8,8"
+                            Padding="14,7"
+                            Margin="0,0,8,0"
                             Click="MarkPrinted_Click"/>
                     <Button x:Name="MarkInterruptedButton"
                             Content="Impresion interrumpida"
-                            Padding="12,6"
-                            Margin="0,0,8,8"
+                            Padding="14,7"
+                            Margin="0,0,8,0"
                             Click="MarkInterrupted_Click"/>
                     <Button x:Name="ReprintButton"
                             Content="Reimprimir"
-                            Padding="12,6"
-                            Margin="0,0,8,8"
+                            Padding="14,7"
                             Click="Reprint_Click"/>
                 </WrapPanel>
 
                 <TextBlock x:Name="StatusTextBlock"
                            TextWrapping="Wrap"
-                           Margin="0,4,0,0"/>
+                           Margin="0,10,0,0"/>
             </StackPanel>
         </Border>
     </Grid>

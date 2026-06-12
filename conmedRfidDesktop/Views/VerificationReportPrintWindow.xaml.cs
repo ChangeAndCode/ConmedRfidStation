@@ -43,9 +43,8 @@ public partial class VerificationReportPrintWindow : Window
         PartNumberTextBlock.Text = _report.PartNumber;
         LotTextBlock.Text = _report.Lot;
         ManufactureDateTextBlock.Text = _report.ManufactureDate;
-        ManufacturingRepTextBlock.Text = _report.ManufacturingRepresentativeName;
-        QualityRepTextBlock.Text = _report.QualityRepresentativeName;
-        RowsGrid.ItemsSource = _report.Rows
+        SupervisorRepTextBlock.Text = _report.ManufacturingRepresentativeName;
+        RowsItems.ItemsSource = _report.Rows
             .Select(row => new VerificationReportRowView(row))
             .ToList();
     }
@@ -90,26 +89,25 @@ public partial class VerificationReportPrintWindow : Window
 
     private void Print_Click(object sender, RoutedEventArgs e)
     {
-        try
+        if (!VerificationReportPrintHelper.TryPrintLetter(
+                PrintRoot,
+                $"Reporte {_report.ServiceOrderFolio}",
+                out var errorMessage))
         {
-            var dialog = new PrintDialog();
-            if (dialog.ShowDialog() != true)
+            if (!string.IsNullOrWhiteSpace(errorMessage))
             {
-                return;
+                SetStatus(errorMessage, Brushes.DarkRed);
             }
 
-            dialog.PrintVisual(PrintRoot, $"Reporte {_report.ServiceOrderFolio}");
-            _hasAttemptedPrint = true;
-            ConfirmPrintedButton.IsEnabled = _actions.CanMarkPrinted;
-            ConfirmInterruptedButton.IsEnabled = _actions.CanMarkPrintInterrupted
-                && InterruptionCombo.SelectedItem is PrintInterruptionDocument;
-            ConfirmReprintedButton.IsEnabled = _actions.CanReprint;
-            SetStatus("Impresion enviada. Confirma el resultado.", Brushes.DarkGreen);
+            return;
         }
-        catch (Exception ex)
-        {
-            SetStatus(ex.Message, Brushes.DarkRed);
-        }
+
+        _hasAttemptedPrint = true;
+        ConfirmPrintedButton.IsEnabled = _actions.CanMarkPrinted;
+        ConfirmInterruptedButton.IsEnabled = _actions.CanMarkPrintInterrupted
+            && InterruptionCombo.SelectedItem is PrintInterruptionDocument;
+        ConfirmReprintedButton.IsEnabled = _actions.CanReprint;
+        SetStatus("Impresion enviada en tamano carta. Confirma el resultado.", Brushes.DarkGreen);
     }
 
     private async void ConfirmPrinted_Click(object sender, RoutedEventArgs e)

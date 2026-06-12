@@ -1,3 +1,4 @@
+using ConMedRfid.Core.Catalog;
 using ConMedRfid.Infrastructure.Documents;
 using ConMedRfid.Infrastructure.Persistence;
 using MongoDB.Bson;
@@ -14,7 +15,6 @@ public sealed class VerificationReportService
     private readonly ServiceOrderRepository _orders;
     private readonly ProgrammingRecordRepository _programmingRecords;
     private readonly ServiceOrderProgrammingService _programming;
-    private readonly ReportResponsiblesService _reportResponsibles;
 
     public VerificationReportService(MongoDbContext context)
     {
@@ -22,10 +22,47 @@ public sealed class VerificationReportService
         _orders = new ServiceOrderRepository(context);
         _programmingRecords = new ProgrammingRecordRepository(context);
         _programming = new ServiceOrderProgrammingService(context);
-        _reportResponsibles = new ReportResponsiblesService(context);
     }
 
-    public Task<List<VerificationReportDocument>> ListAsync(
+    public static string ResolveOrderSupervisorName(ServiceOrderDocument order)
+    {
+        var username = order.CreatedByUsername?.Trim();
+        if (string.IsNullOrWhiteSpace(username))
+        {
+            throw new InvalidOperationException(
+                "La orden no tiene registrado el supervisor que la creo; no se puede generar el reporte");
+        }
+
+        return CatalogValidation.NormalizeRepresentativeName(username, "supervisor");
+    }
+
+    public async Task<List<ServiceOrderReportEligibility>> ListOrdersEligibleForReportAsync(
+        CancellationToken cancellationToken = default)
+    {
+        var closedOrders = await _orders.ListAsync(
+            new ServiceOrderListFilters(Status: ServiceOrderStatuses.Closed),
+            cancellationToken);
+        var result = new List<ServiceOrderReportEligibility>();
+
+        foreach (var order in closedOrders)
+        {
+            var progress = await _programming.GetProgressAsync(order.Id, order.Quantity, cancellationToken);
+            if (progress.RemainingToVerify > 0)
+            {
+                continue;
+            }
+
+            var existingReport = await GetByServiceOrderIdAsync(order.Id, cancellationToken);
+            result.Add(new ServiceOrderReportEligibility(order, progress, existingReport));
+        }
+
+        return result
+            .OrderByDescending(item => item.Order.CreatedAt ?? DateTime.MinValue)
+            .ThenByDescending(item => item.Order.Folio, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+    }
+
+    public async Task<List<VerificationReportDocument>> ListAsync(
         VerificationReportListFilters filters,
         CancellationToken cancellationToken = default)
     {
@@ -47,12 +84,73 @@ public sealed class VerificationReportService
             clauses.Add(filterBuilder.Eq(report => report.Status, filters.Status.Trim().ToLowerInvariant()));
         }
 
+        if (!string.IsNullOrWhiteSpace(filters.PartNumber))
+        {
+            clauses.Add(filterBuilder.Eq(
+                report => report.PartNumber,
+                filters.PartNumber.Trim().ToUpperInvariant()));
+        }
+
+        if (TryBuildCreatedAtFilter(filters, out var createdAtFilter))
+        {
+            clauses.Add(createdAtFilter);
+        }
+
         var filter = clauses.Count > 0 ? filterBuilder.And(clauses) : filterBuilder.Empty;
 
-        return _context.VerificationReports
+        var reports = await _context.VerificationReports
             .Find(filter)
             .SortByDescending(report => report.CreatedAt)
             .ToListAsync(cancellationToken);
+
+        if (string.IsNullOrWhiteSpace(filters.Shift))
+        {
+            return reports;
+        }
+
+        return reports
+            .Where(report => ReportShiftFilter.Matches(report.CreatedAt, filters.Shift))
+            .ToList();
+    }
+
+    private static bool TryBuildCreatedAtFilter(
+        VerificationReportListFilters filters,
+        out FilterDefinition<VerificationReportDocument> createdAtFilter)
+    {
+        var filterBuilder = Builders<VerificationReportDocument>.Filter;
+
+        if (filters.CreatedOn is DateOnly day)
+        {
+            var (startUtc, endUtc) = ToLocalDayUtcRange(day, day);
+            createdAtFilter = filterBuilder.Gte(report => report.CreatedAt, startUtc)
+                & filterBuilder.Lt(report => report.CreatedAt, endUtc);
+            return true;
+        }
+
+        if (filters.CreatedFrom is null && filters.CreatedTo is null)
+        {
+            createdAtFilter = filterBuilder.Empty;
+            return false;
+        }
+
+        var from = filters.CreatedFrom ?? filters.CreatedTo!.Value;
+        var to = filters.CreatedTo ?? filters.CreatedFrom!.Value;
+        if (to < from)
+        {
+            (from, to) = (to, from);
+        }
+
+        var (rangeStartUtc, rangeEndUtc) = ToLocalDayUtcRange(from, to);
+        createdAtFilter = filterBuilder.Gte(report => report.CreatedAt, rangeStartUtc)
+            & filterBuilder.Lt(report => report.CreatedAt, rangeEndUtc);
+        return true;
+    }
+
+    private static (DateTime StartUtc, DateTime EndUtc) ToLocalDayUtcRange(DateOnly from, DateOnly to)
+    {
+        var startLocal = from.ToDateTime(TimeOnly.MinValue, DateTimeKind.Local);
+        var endLocal = to.AddDays(1).ToDateTime(TimeOnly.MinValue, DateTimeKind.Local);
+        return (startLocal.ToUniversalTime(), endLocal.ToUniversalTime());
     }
 
     public Task<VerificationReportDocument?> GetByIdAsync(
@@ -160,10 +258,7 @@ public sealed class VerificationReportService
         }
 
         var header = BuildHeader(verifiedRecords);
-        var representativeNames = await _reportResponsibles.ResolveRepresentativeNamesAsync(
-            input.ManufacturingRepresentativeName,
-            input.QualityRepresentativeName,
-            cancellationToken);
+        var supervisorName = ResolveOrderSupervisorName(serviceOrder);
 
         var now = DateTime.UtcNow;
         var report = new VerificationReportDocument
@@ -176,8 +271,8 @@ public sealed class VerificationReportService
             PartNumber = header.PartNumber,
             Lot = header.Lot,
             ManufactureDate = header.ManufactureDate,
-            ManufacturingRepresentativeName = representativeNames.ManufacturingRepresentativeName,
-            QualityRepresentativeName = representativeNames.QualityRepresentativeName,
+            ManufacturingRepresentativeName = supervisorName,
+            QualityRepresentativeName = supervisorName,
             Rows = BuildRows(verifiedRecords),
             Status = VerificationReportStatuses.Generated,
             History =
@@ -186,8 +281,8 @@ public sealed class VerificationReportService
                     VerificationReportHistoryEventTypes.Generated,
                     input.Actor),
             ],
-            GeneratedByUserId = input.Actor?.UserId,
-            GeneratedByUsername = input.Actor?.Username,
+            GeneratedByUserId = input.Actor?.UserId ?? serviceOrder.CreatedByUserId,
+            GeneratedByUsername = input.Actor?.Username ?? serviceOrder.CreatedByUsername,
             CreatedAt = now,
             UpdatedAt = now,
         };

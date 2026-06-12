@@ -13,4 +13,12 @@
     <ProjectReference Include="..\ConMedRfid.Infrastructure\ConMedRfid.Infrastructure.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Resource Include="..\CONMEDLOGO.svg" Link="CONMEDLOGO.svg" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="SharpVectors.Wpf" Version="1.8.5" />
+  </ItemGroup>
+
 </Project>

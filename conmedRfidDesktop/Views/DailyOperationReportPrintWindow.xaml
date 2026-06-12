@@ -1,0 +1,171 @@
+<Window x:Class="conmedRfidDesktop.Views.DailyOperationReportPrintWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Reporte de operacion diaria"
+        Height="720"
+        Width="980"
+        MinHeight="560"
+        MinWidth="800"
+        WindowStartupLocation="CenterOwner">
+    <DockPanel Margin="12">
+        <Border DockPanel.Dock="Bottom"
+                Margin="0,12,0,0"
+                Padding="12"
+                Background="#FFF4F4F5"
+                CornerRadius="8"
+                BorderBrush="#FFE4E4E7"
+                BorderThickness="1">
+            <WrapPanel>
+                <Button Content="Imprimir (carta)"
+                        Padding="14,7"
+                        Margin="0,0,8,0"
+                        Click="Print_Click"/>
+                <Button Content="Cerrar"
+                        Padding="14,7"
+                        Click="Close_Click"/>
+            </WrapPanel>
+        </Border>
+
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <Border x:Name="PrintRoot"
+                    Width="720"
+                    Background="White"
+                    BorderBrush="#FFD4D4D8"
+                    BorderThickness="1">
+                <StackPanel Margin="0">
+                    <Grid Margin="0,0,0,14">
+                        <TextBlock x:Name="PrintedAtTextBlock"
+                                   HorizontalAlignment="Left"
+                                   FontSize="11"
+                                   Foreground="#FF3F3F46"/>
+                        <TextBlock Text="ConMedRFID"
+                                   HorizontalAlignment="Right"
+                                   FontWeight="Bold"
+                                   FontSize="12"/>
+                    </Grid>
+
+                    <TextBlock Text="Reporte de operacion diaria"
+                               FontSize="16"
+                               FontWeight="Bold"
+                               Margin="0,0,0,4"/>
+                    <TextBlock x:Name="PeriodTextBlock"
+                               FontSize="12"
+                               Foreground="#FF3F3F46"
+                               Margin="0,0,0,4"/>
+                    <TextBlock x:Name="SummaryTextBlock"
+                               FontSize="11"
+                               Foreground="#FF3F3F46"
+                               Margin="0,0,0,16"/>
+
+                    <TextBlock Text="Detalle por orden"
+                               FontSize="14"
+                               FontWeight="SemiBold"
+                               Margin="0,0,0,8"/>
+
+                    <ItemsControl x:Name="LinesItems" Margin="0,0,0,16">
+                        <ItemsControl.Template>
+                            <ControlTemplate TargetType="ItemsControl">
+                                <StackPanel>
+                                    <Border Background="#FFF2F2F2"
+                                            BorderBrush="Black"
+                                            BorderThickness="1,1,1,0"
+                                            Padding="6,5">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="1.3*"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="0.8*"/>
+                                                <ColumnDefinition Width="0.7*"/>
+                                                <ColumnDefinition Width="0.45*"/>
+                                                <ColumnDefinition Width="0.8*"/>
+                                                <ColumnDefinition Width="0.8*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0" Text="Folio" FontWeight="Bold" FontSize="10"/>
+                                            <TextBlock Grid.Column="1" Text="Part" FontWeight="Bold" FontSize="10"/>
+                                            <TextBlock Grid.Column="2" Text="Lote" FontWeight="Bold" FontSize="10"/>
+                                            <TextBlock Grid.Column="3" Text="Fecha mfg" FontWeight="Bold" FontSize="10"/>
+                                            <TextBlock Grid.Column="4" Text="Qty" FontWeight="Bold" FontSize="10"/>
+                                            <TextBlock Grid.Column="5" Text="Status" FontWeight="Bold" FontSize="10"/>
+                                            <TextBlock Grid.Column="6" Text="Supervisor" FontWeight="Bold" FontSize="10"/>
+                                        </Grid>
+                                    </Border>
+                                    <ItemsPresenter/>
+                                </StackPanel>
+                            </ControlTemplate>
+                        </ItemsControl.Template>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border BorderBrush="Black" BorderThickness="1,0,1,1" Padding="6,5">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="1.3*"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="0.8*"/>
+                                            <ColumnDefinition Width="0.7*"/>
+                                            <ColumnDefinition Width="0.45*"/>
+                                            <ColumnDefinition Width="0.8*"/>
+                                            <ColumnDefinition Width="0.8*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="{Binding Folio}" FontSize="10"/>
+                                        <TextBlock Grid.Column="1" Text="{Binding PartNumber}" FontSize="10"/>
+                                        <TextBlock Grid.Column="2" Text="{Binding Lot}" FontSize="10"/>
+                                        <TextBlock Grid.Column="3" Text="{Binding ManufactureDate}" FontSize="10"/>
+                                        <TextBlock Grid.Column="4" Text="{Binding Quantity}" FontSize="10"/>
+                                        <TextBlock Grid.Column="5" Text="{Binding StatusDisplay}" FontSize="10"/>
+                                        <TextBlock Grid.Column="6" Text="{Binding Supervisor}" FontSize="10"/>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <TextBlock Text="Resumen por numero de parte"
+                               FontSize="14"
+                               FontWeight="SemiBold"
+                               Margin="0,0,0,8"/>
+
+                    <ItemsControl x:Name="PartSummaryItems">
+                        <ItemsControl.Template>
+                            <ControlTemplate TargetType="ItemsControl">
+                                <StackPanel>
+                                    <Border Background="#FFF2F2F2"
+                                            BorderBrush="Black"
+                                            BorderThickness="1,1,1,0"
+                                            Padding="6,5">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="2*"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0" Text="Numero de parte" FontWeight="Bold" FontSize="10"/>
+                                            <TextBlock Grid.Column="1" Text="Ordenes" FontWeight="Bold" FontSize="10"/>
+                                            <TextBlock Grid.Column="2" Text="Piezas" FontWeight="Bold" FontSize="10"/>
+                                        </Grid>
+                                    </Border>
+                                    <ItemsPresenter/>
+                                </StackPanel>
+                            </ControlTemplate>
+                        </ItemsControl.Template>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border BorderBrush="Black" BorderThickness="1,0,1,1" Padding="6,5">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="2*"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="{Binding PartNumber}" FontSize="10"/>
+                                        <TextBlock Grid.Column="1" Text="{Binding OrderCount}" FontSize="10"/>
+                                        <TextBlock Grid.Column="2" Text="{Binding TotalQuantity}" FontSize="10"/>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+        </ScrollViewer>
+    </DockPanel>
+</Window>

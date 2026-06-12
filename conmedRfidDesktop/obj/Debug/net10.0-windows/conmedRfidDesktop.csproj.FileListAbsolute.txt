@@ -72,3 +72,14 @@ C:\Conmed\conmedRfidDesktop\conmedRfidDesktop\obj\Debug\net10.0-windows\HomeWind
 C:\Conmed\conmedRfidDesktop\conmedRfidDesktop\obj\Debug\net10.0-windows\StationWindow.baml
 C:\Conmed\conmedRfidDesktop\conmedRfidDesktop\obj\Debug\net10.0-windows\HomeWindow.g.cs
 C:\Conmed\conmedRfidDesktop\conmedRfidDesktop\obj\Debug\net10.0-windows\StationWindow.g.cs
+C:\Conmed\conmedRfidDesktop\conmedRfidDesktop\bin\Debug\net10.0-windows\SharpVectors.Converters.Wpf.dll
+C:\Conmed\conmedRfidDesktop\conmedRfidDesktop\bin\Debug\net10.0-windows\SharpVectors.Core.dll
+C:\Conmed\conmedRfidDesktop\conmedRfidDesktop\bin\Debug\net10.0-windows\SharpVectors.Css.dll
+C:\Conmed\conmedRfidDesktop\conmedRfidDesktop\bin\Debug\net10.0-windows\SharpVectors.Dom.dll
+C:\Conmed\conmedRfidDesktop\conmedRfidDesktop\bin\Debug\net10.0-windows\SharpVectors.Model.dll
+C:\Conmed\conmedRfidDesktop\conmedRfidDesktop\bin\Debug\net10.0-windows\SharpVectors.Rendering.Wpf.dll
+C:\Conmed\conmedRfidDesktop\conmedRfidDesktop\bin\Debug\net10.0-windows\SharpVectors.Runtime.Wpf.dll
+C:\Conmed\conmedRfidDesktop\conmedRfidDesktop\obj\Debug\net10.0-windows\Controls\ConMedLogo.baml
+C:\Conmed\conmedRfidDesktop\conmedRfidDesktop\obj\Debug\net10.0-windows\Controls\ConMedLogo.g.cs
+C:\Conmed\conmedRfidDesktop\conmedRfidDesktop\obj\Debug\net10.0-windows\Views\DailyOperationReportPrintWindow.baml
+C:\Conmed\conmedRfidDesktop\conmedRfidDesktop\obj\Debug\net10.0-windows\Views\DailyOperationReportPrintWindow.g.cs
