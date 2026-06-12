@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "sLuhRK2cW0U=",
+  "dgSpecHash": "UK2dIqxaYww=",
   "success": true,
-  "projectFilePath": "c:\\Conmed\\conmedRfidDesktop\\ConMedRfid.Infrastructure\\ConMedRfid.Infrastructure.csproj",
+  "projectFilePath": "C:\\Conmed\\conmedRfidDesktop\\ConMedRfid.Infrastructure\\ConMedRfid.Infrastructure.csproj",
   "expectedPackageFiles": [
     "C:\\Users\\rober\\.nuget\\packages\\dnsclient\\1.6.1\\dnsclient.1.6.1.nupkg.sha512",
     "C:\\Users\\rober\\.nuget\\packages\\microsoft.extensions.logging.abstractions\\2.0.0\\microsoft.extensions.logging.abstractions.2.0.0.nupkg.sha512",
@@ -35,9 +35,9 @@
       "code": "NU1902",
       "level": "Warning",
       "message": "El paquete \"SharpCompress\" 0.30.1 tiene una vulnerabilidad de gravedad moderada conocida, https://github.com/advisories/GHSA-6c8g-7p36-r338",
-      "projectPath": "c:\\Conmed\\conmedRfidDesktop\\ConMedRfid.Infrastructure\\ConMedRfid.Infrastructure.csproj",
+      "projectPath": "C:\\Conmed\\conmedRfidDesktop\\ConMedRfid.Infrastructure\\ConMedRfid.Infrastructure.csproj",
       "warningLevel": 1,
-      "filePath": "c:\\Conmed\\conmedRfidDesktop\\ConMedRfid.Infrastructure\\ConMedRfid.Infrastructure.csproj",
+      "filePath": "C:\\Conmed\\conmedRfidDesktop\\ConMedRfid.Infrastructure\\ConMedRfid.Infrastructure.csproj",
       "libraryId": "SharpCompress",
       "targetGraphs": [
         "net10.0"
@@ -47,9 +47,9 @@
       "code": "NU1903",
       "level": "Warning",
       "message": "El paquete \"Snappier\" 1.0.0 tiene una vulnerabilidad de gravedad alta conocida, https://github.com/advisories/GHSA-pggp-6c3x-2xmx",
-      "projectPath": "c:\\Conmed\\conmedRfidDesktop\\ConMedRfid.Infrastructure\\ConMedRfid.Infrastructure.csproj",
+      "projectPath": "C:\\Conmed\\conmedRfidDesktop\\ConMedRfid.Infrastructure\\ConMedRfid.Infrastructure.csproj",
       "warningLevel": 1,
-      "filePath": "c:\\Conmed\\conmedRfidDesktop\\ConMedRfid.Infrastructure\\ConMedRfid.Infrastructure.csproj",
+      "filePath": "C:\\Conmed\\conmedRfidDesktop\\ConMedRfid.Infrastructure\\ConMedRfid.Infrastructure.csproj",
       "libraryId": "Snappier",
       "targetGraphs": [
         "net10.0"

@@ -3,6 +3,7 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using ConMedRfid.Core.Legacy;
 using ConMedRfid.Core.Rfid;
+using ConMedRfid.Infrastructure.Documents;
 using ConMedRfid.Infrastructure.Services;
 
 namespace conmedRfidDesktop.Views;
@@ -12,7 +13,13 @@ public partial class ReadStationView : UserControl
     private readonly RfidSerialService _rfid = new();
     private readonly TagProgrammingService _programming;
     private readonly PartConfigCatalogService _partCatalog = AppServices.PartConfigCatalog;
+    private readonly ServiceOrderManagementService _serviceOrders = AppServices.ServiceOrderManagement;
+    private readonly ActiveServiceOrderService _activeOrders = AppServices.ActiveServiceOrders;
+    private readonly ProgrammingRecordRepository _records = AppServices.ProgrammingRecords;
     private List<PartConfigOption> _partOptions = [];
+    private ServiceOrderWithProgress? _activeOrder;
+    private PartConfigOption? _lockedPartOption;
+    private ProgrammingRecordOption? _activeRecordOption;
 
     public ReadStationView()
     {
@@ -24,37 +31,174 @@ public partial class ReadStationView : UserControl
     private async void ReadStationView_Loaded(object sender, RoutedEventArgs e) =>
         await ReloadDataAsync();
 
-    private async void ReloadData_Click(object sender, RoutedEventArgs e) =>
-        await ReloadDataAsync();
-
-    private async Task ReloadDataAsync()
+    private async Task ReloadDataAsync(bool refreshStatus = true)
     {
         try
         {
             _partOptions = await _partCatalog.LoadLegacyOptionsAsync();
-            PartNumberCombo.ItemsSource = _partOptions;
-
-            if (_partOptions.Count > 0)
-            {
-                PartNumberCombo.SelectedIndex = 0;
-            }
 
             if (_partOptions.Count == 0)
             {
+                ClearActiveOrderDisplay();
                 SetStatus(
                     "MongoDB respondio pero no hay part configs legacy. Ejecuta: cd conmedRfidBackend && npm run seed:legacy",
                     Brushes.DarkGoldenrod);
                 return;
             }
 
-            SetStatus(
-                $"Cargados {_partOptions.Count} part numbers desde MongoDB.",
-                Brushes.Black);
+            await ApplyActiveOrderAsync(refreshStatus);
         }
         catch (Exception ex)
         {
+            ClearActiveOrderDisplay();
             SetStatus($"No se pudo cargar MongoDB: {ex.Message}", Brushes.DarkRed);
         }
+    }
+
+    private async Task ApplyActiveOrderAsync(bool refreshStatus)
+    {
+        var resolution = await _activeOrders.TryResolveAsync();
+        if (resolution is null)
+        {
+            _activeOrder = null;
+            _lockedPartOption = null;
+            _activeRecordOption = null;
+            ClearActiveOrderDisplay();
+            if (refreshStatus)
+            {
+                SetStatus(ActiveServiceOrderService.NoActiveOrderMessage, Brushes.DarkGoldenrod);
+            }
+
+            return;
+        }
+
+        _activeOrder = resolution.Active;
+        _lockedPartOption = ResolvePartOption(_activeOrder.Order.PartNumber);
+
+        ActiveOrderFolioTextBlock.Text = _activeOrder.Order.Folio;
+        ActiveOrderProgressTextBlock.Text =
+            $"Modo: {_activeOrder.Order.ReadingMode} | Cantidad objetivo: {_activeOrder.Order.Quantity}";
+        UpdateVerificationCounter();
+        UpdateVerifyButton();
+
+        if (_lockedPartOption is null)
+        {
+            ActivePartTextBlock.Text = _activeOrder.Order.PartNumber ?? "—";
+        }
+        else
+        {
+            ApplyLockedPartFields(_lockedPartOption);
+        }
+
+        await LoadActiveProgrammingRecordAsync();
+
+        if (refreshStatus)
+        {
+            var statusMessage = $"Orden activa {_activeOrder.Order.Folio} lista para verificacion.";
+            if (resolution.OpenOrders.Count > 1)
+            {
+                statusMessage += $" {ActiveServiceOrderService.MultipleOpenOrdersMessage}";
+            }
+
+            if (_activeOrder.Progress.RemainingToVerify <= 0)
+            {
+                statusMessage = $"La orden {_activeOrder.Order.Folio} ya completo la cantidad objetivo de verificacion.";
+            }
+            else if (_activeRecordOption is null)
+            {
+                statusMessage = "No hay registros programados pendientes de verificar en la orden activa.";
+            }
+
+            SetStatus(statusMessage, Brushes.Black);
+        }
+    }
+
+    private async Task LoadActiveProgrammingRecordAsync()
+    {
+        _activeRecordOption = null;
+        ActiveRecordTextBlock.Text = "Sin registros pendientes de verificar";
+
+        if (_activeOrder is null)
+        {
+            return;
+        }
+
+        var records = await _records.ListProgrammedByServiceOrderAsync(_activeOrder.Order.Id);
+        var next = records
+            .OrderBy(record => record.ProgrammedAt ?? record.CreatedAt)
+            .FirstOrDefault();
+
+        if (next is null)
+        {
+            UpdateVerifyButton();
+            return;
+        }
+
+        _activeRecordOption = ProgrammingRecordOption.From(next);
+        ActiveRecordTextBlock.Text = $"Siguiente: {_activeRecordOption.Label}";
+        UpdateVerifyButton();
+    }
+
+    private void ClearActiveOrderDisplay()
+    {
+        ActiveOrderFolioTextBlock.Text = "—";
+        ActiveOrderProgressTextBlock.Text = string.Empty;
+        ActivePartTextBlock.Text = "—";
+        ActiveRecordTextBlock.Text = "—";
+        VerificationCounterTextBlock.Text = "0 / 0";
+        VerificationRemainingTextBlock.Text = "Faltan 0 por verificar";
+        UpdateVerifyButton();
+    }
+
+    private void UpdateVerificationCounter()
+    {
+        if (_activeOrder is null)
+        {
+            VerificationCounterTextBlock.Text = "0 / 0";
+            VerificationRemainingTextBlock.Text = "Faltan 0 por verificar";
+            return;
+        }
+
+        var verified = _activeOrder.Progress.VerifiedCount;
+        var total = _activeOrder.Order.Quantity;
+        var remaining = _activeOrder.Progress.RemainingToVerify;
+
+        VerificationCounterTextBlock.Text = $"{verified} / {total}";
+        VerificationRemainingTextBlock.Text = remaining <= 0
+            ? "Orden completada en verificacion"
+            : $"Faltan {remaining} por verificar";
+    }
+
+    private void UpdateVerifyButton()
+    {
+        var canVerify = _activeOrder is not null
+            && _lockedPartOption is not null
+            && _activeRecordOption is not null
+            && _activeOrder.Progress.RemainingToVerify > 0;
+
+        VerifyTagButton.IsEnabled = canVerify;
+    }
+
+    private PartConfigOption? ResolvePartOption(string? partNumber)
+    {
+        if (string.IsNullOrWhiteSpace(partNumber))
+        {
+            return null;
+        }
+
+        var normalized = partNumber.Trim().ToUpperInvariant();
+        return _partOptions.FirstOrDefault(option =>
+                   string.Equals(option.BackendPartNumber, normalized, StringComparison.OrdinalIgnoreCase))
+               ?? _partOptions.FirstOrDefault(option =>
+                   string.Equals(option.LegacyRfidPartNumber, normalized, StringComparison.OrdinalIgnoreCase));
+    }
+
+    private void ApplyLockedPartFields(PartConfigOption option)
+    {
+        ActivePartTextBlock.Text = option.DisplayLabel;
+        BackendPartTextBox.Text = option.BackendPartNumber;
+        InitLifeTextBox.Text = option.InitialLifeMinutes.ToString();
+        RemLifeTextBox.Text = option.RemainingLifeMinutes.ToString();
     }
 
     private void RefreshPorts_Click(object sender, RoutedEventArgs e) => RefreshPorts();
@@ -79,31 +223,26 @@ public partial class ReadStationView : UserControl
         }
     }
 
-    private void PartNumberCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
-    {
-        if (PartNumberCombo.SelectedItem is not PartConfigOption option)
-        {
-            return;
-        }
-
-        BackendPartTextBox.Text = option.BackendPartNumber;
-        InitLifeTextBox.Text = option.InitialLifeMinutes.ToString();
-        RemLifeTextBox.Text = option.RemainingLifeMinutes.ToString();
-    }
-
-    private void VerifyTag_Click(object sender, RoutedEventArgs e)
+    private async void VerifyTag_Click(object sender, RoutedEventArgs e)
     {
         try
         {
+            if (_activeOrder is not null && _activeOrder.Progress.RemainingToVerify <= 0)
+            {
+                throw new InvalidOperationException(
+                    "La orden de servicio activa ya alcanzo la cantidad objetivo de verificacion.");
+            }
+
             if (ComPortCombo.SelectedItem is not string || string.IsNullOrWhiteSpace((string)ComPortCombo.SelectedItem))
             {
                 throw new InvalidOperationException("SELECT COM PORT, CAN'T READ");
             }
 
-            if (PartNumberCombo.SelectedItem is not PartConfigOption option)
-            {
-                throw new InvalidOperationException("SELECT PART NO");
-            }
+            var option = _lockedPartOption
+                ?? throw new InvalidOperationException("La orden activa no tiene un numero de parte valido");
+
+            var recordOption = _activeRecordOption
+                ?? throw new InvalidOperationException("No hay registros programados pendientes de verificar");
 
             EnsurePortSelected();
             SetStatus("READING...", Brushes.DarkGoldenrod);
@@ -123,18 +262,64 @@ public partial class ReadStationView : UserControl
                 option.LifeConfig,
                 snapshot.PayloadHex);
 
-            if (verification.IsSuccess)
-            {
-                SetStatus(verification.Message, Brushes.DarkGreen);
-            }
-            else
+            if (!verification.IsSuccess)
             {
                 SetStatus(verification.Message, Brushes.DarkRed);
+                return;
             }
+
+            EnsureRecordMatchesDecoded(recordOption.Record, decoded);
+
+            await _records.MarkVerifiedAsync(
+                recordOption.Record.Id,
+                new ProgrammingVerificationDocument
+                {
+                    TagId = snapshot.TagId,
+                    RfidPayloadText = snapshot.PayloadHex,
+                    RfidPayload = new ProgrammingVerificationRfidPayloadDocument
+                    {
+                        PartNumber = decoded.PartNumber,
+                        RawPartNumber = decoded.PartNumberRaw,
+                        Lot = decoded.Lot,
+                        ManufactureDate = decoded.DateCode,
+                        TagId = snapshot.TagId,
+                    },
+                });
+
+            if (!string.IsNullOrWhiteSpace(recordOption.Record.ServiceOrderId))
+            {
+                await _serviceOrders.CloseIfVerificationCompletedAsync(recordOption.Record.ServiceOrderId);
+                await VerificationReportWorkflow.TryOfferReportAfterVerificationAsync(
+                    Window.GetWindow(this),
+                    recordOption.Record.ServiceOrderId);
+            }
+
+            var successMessage = verification.Message;
+            await ReloadDataAsync(refreshStatus: false);
+            UpdateVerificationCounter();
+            UpdateVerifyButton();
+            SetStatus(successMessage, Brushes.DarkGreen);
         }
         catch (Exception ex)
         {
             SetStatus(ex.Message, Brushes.DarkRed);
+        }
+    }
+
+    private static void EnsureRecordMatchesDecoded(
+        ProgrammingRecordDocument record,
+        DecodedLegacyTagPayload decoded)
+    {
+        if (!string.IsNullOrWhiteSpace(record.Lot)
+            && !string.Equals(record.Lot, decoded.Lot, StringComparison.Ordinal))
+        {
+            throw new InvalidOperationException("El lote del tag no coincide con el registro capturado");
+        }
+
+        if (!string.IsNullOrWhiteSpace(record.ManufactureDate)
+            && !string.Equals(record.ManufactureDate, decoded.DateCode, StringComparison.Ordinal))
+        {
+            throw new InvalidOperationException("El date code del tag no coincide con el registro capturado");
         }
     }
 
@@ -153,7 +338,26 @@ public partial class ReadStationView : UserControl
 
     private void SetStatus(string message, Brush foreground)
     {
-        StatusTextBlock.Text = message;
-        StatusTextBlock.Foreground = foreground;
+        var prefix = foreground == Brushes.DarkGreen
+            ? "OK"
+            : foreground == Brushes.DarkRed
+                ? "ERROR"
+                : "INFO";
+
+        LogTextBox.AppendText($"[{DateTime.Now:HH:mm:ss}] {prefix}: {message}{Environment.NewLine}");
+        LogTextBox.ScrollToEnd();
+    }
+
+    private sealed class ProgrammingRecordOption
+    {
+        public required ProgrammingRecordDocument Record { get; init; }
+        public string Label { get; init; } = string.Empty;
+
+        public static ProgrammingRecordOption From(ProgrammingRecordDocument record) =>
+            new()
+            {
+                Record = record,
+                Label = $"{record.PartNumber} | lot {record.Lot} | {record.Status}",
+            };
     }
 }

@@ -1,0 +1,57 @@
+<Window x:Class="conmedRfidDesktop.StationWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Height="700"
+        Width="1000"
+        MinHeight="560"
+        MinWidth="860"
+        WindowStartupLocation="CenterOwner">
+    <DockPanel Margin="8">
+        <Border DockPanel.Dock="Top"
+                Margin="0,0,0,8"
+                Padding="10,8"
+                CornerRadius="4"
+                Background="#FFF4F4F5">
+            <DockPanel>
+                <Button Content="Volver al inicio"
+                        DockPanel.Dock="Left"
+                        Padding="12,6"
+                        Click="Back_Click"/>
+
+                <StackPanel x:Name="ProgrammingSessionPanel"
+                            DockPanel.Dock="Right"
+                            Orientation="Horizontal"
+                            VerticalAlignment="Center">
+                    <TextBlock x:Name="SessionTextBlock"
+                               VerticalAlignment="Center"
+                               Margin="0,0,12,0"
+                               FontWeight="SemiBold"
+                               Visibility="Collapsed"/>
+                    <Button x:Name="LoginButton"
+                            Content="Iniciar sesion"
+                            Padding="12,6"
+                            Margin="0,0,8,0"
+                            Click="Login_Click"/>
+                    <Button x:Name="AdminPanelButton"
+                            Content="Panel de control"
+                            Padding="12,6"
+                            Margin="0,0,8,0"
+                            Visibility="Collapsed"
+                            Click="AdminPanel_Click"/>
+                    <Button x:Name="LogoutButton"
+                            Content="Cerrar sesion"
+                            Padding="12,6"
+                            Visibility="Collapsed"
+                            Click="Logout_Click"/>
+                </StackPanel>
+
+                <TextBlock x:Name="HeaderTextBlock"
+                           VerticalAlignment="Center"
+                           Margin="16,0,16,0"
+                           FontWeight="SemiBold"/>
+            </DockPanel>
+        </Border>
+
+        <ContentControl x:Name="StationContentHost"/>
+    </DockPanel>
+</Window>

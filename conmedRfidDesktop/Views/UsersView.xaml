@@ -1,0 +1,90 @@
+<UserControl x:Class="conmedRfidDesktop.Views.UsersView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Loaded="UsersView_Loaded">
+    <Grid Margin="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <DockPanel Grid.Row="0" Margin="0,0,0,12">
+            <Button Content="Actualizar"
+                    DockPanel.Dock="Right"
+                    Padding="12,6"
+                    Click="Refresh_Click"/>
+            <TextBlock Text="Usuarios"
+                       FontSize="18"
+                       FontWeight="SemiBold"/>
+        </DockPanel>
+
+        <DataGrid x:Name="UsersGrid"
+                  Grid.Row="1"
+                  AutoGenerateColumns="False"
+                  IsReadOnly="True"
+                  SelectionMode="Single"
+                  SelectionChanged="UsersGrid_SelectionChanged"
+                  Margin="0,0,0,12">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Usuario" Binding="{Binding Username}" Width="120"/>
+                <DataGridTextColumn Header="Correo" Binding="{Binding Email}" Width="180"/>
+                <DataGridTextColumn Header="Rol" Binding="{Binding Role}" Width="90"/>
+                <DataGridCheckBoxColumn Header="Activo" Binding="{Binding IsActive}" Width="60"/>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <Border Grid.Row="2" Padding="10" CornerRadius="4" Background="#FFF8F8F8" Margin="0,0,0,12">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="16"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0">
+                    <TextBlock Text="Nuevo usuario" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="12"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <TextBox x:Name="NewUsernameTextBox" Grid.Row="0" Grid.Column="0" Margin="0,0,0,8"/>
+                        <TextBox x:Name="NewEmailTextBox" Grid.Row="0" Grid.Column="2" Margin="0,0,0,8"/>
+                        <PasswordBox x:Name="NewPasswordBox" Grid.Row="1" Grid.Column="0"/>
+                        <ComboBox x:Name="NewRoleCombo" Grid.Row="1" Grid.Column="2"/>
+                    </Grid>
+                </StackPanel>
+                <Button Grid.Column="2"
+                        Content="Crear"
+                        VerticalAlignment="Bottom"
+                        Padding="12,6"
+                        Click="CreateUser_Click"/>
+            </Grid>
+        </Border>
+
+        <WrapPanel Grid.Row="3">
+            <Button Content="Habilitar"
+                    Padding="12,6"
+                    Margin="0,0,8,0"
+                    Click="EnableUser_Click"/>
+            <Button Content="Deshabilitar"
+                    Padding="12,6"
+                    Margin="0,0,8,0"
+                    Click="DisableUser_Click"/>
+            <Button Content="Eliminar"
+                    Padding="12,6"
+                    Click="DeleteUser_Click"/>
+        </WrapPanel>
+
+        <TextBlock x:Name="StatusTextBlock"
+                   Grid.Row="3"
+                   Margin="0,40,0,0"
+                   TextWrapping="Wrap"/>
+    </Grid>
+</UserControl>

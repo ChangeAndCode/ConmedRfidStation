@@ -1,0 +1,89 @@
+<UserControl x:Class="conmedRfidDesktop.Views.VerificationReportsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Loaded="VerificationReportsView_Loaded">
+    <Grid Margin="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Grid.Row="0"
+                   Text="Reportes de verificacion"
+                   FontSize="18"
+                   FontWeight="SemiBold"
+                   Margin="0,0,0,12"/>
+
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,12">
+            <TextBlock Text="Status:" VerticalAlignment="Center" Margin="0,0,8,0"/>
+            <ComboBox x:Name="FilterStatusCombo"
+                      Width="180"
+                      Margin="0,0,12,0"
+                      SelectionChanged="FilterStatusCombo_SelectionChanged"/>
+            <Button Content="Actualizar"
+                    Padding="12,6"
+                    Click="Refresh_Click"/>
+        </StackPanel>
+
+        <DataGrid x:Name="ReportsGrid"
+                  Grid.Row="2"
+                  AutoGenerateColumns="False"
+                  IsReadOnly="True"
+                  SelectionMode="Single"
+                  SelectionChanged="ReportsGrid_SelectionChanged">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Folio" Binding="{Binding Folio}" Width="150"/>
+                <DataGridTextColumn Header="Part" Binding="{Binding PartNumber}" Width="120"/>
+                <DataGridTextColumn Header="Lote" Binding="{Binding Lot}" Width="100"/>
+                <DataGridTextColumn Header="Qty" Binding="{Binding Quantity}" Width="50"/>
+                <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="120"/>
+                <DataGridTextColumn Header="Creado" Binding="{Binding CreatedAtDisplay}" Width="140"/>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <TextBlock x:Name="SummaryTextBlock"
+                   Grid.Row="3"
+                   Margin="0,8,0,8"/>
+
+        <Border Grid.Row="4"
+                Padding="12"
+                Background="#FFF4F4F5"
+                CornerRadius="4">
+            <StackPanel>
+                <TextBlock x:Name="SelectedDetailTextBlock"
+                           TextWrapping="Wrap"
+                           Margin="0,0,0,8"/>
+
+                <WrapPanel>
+                    <Button x:Name="PrintButton"
+                            Content="Imprimir"
+                            Padding="12,6"
+                            Margin="0,0,8,8"
+                            Click="Print_Click"/>
+                    <Button x:Name="MarkPrintedButton"
+                            Content="Marcar impreso"
+                            Padding="12,6"
+                            Margin="0,0,8,8"
+                            Click="MarkPrinted_Click"/>
+                    <Button x:Name="MarkInterruptedButton"
+                            Content="Impresion interrumpida"
+                            Padding="12,6"
+                            Margin="0,0,8,8"
+                            Click="MarkInterrupted_Click"/>
+                    <Button x:Name="ReprintButton"
+                            Content="Reimprimir"
+                            Padding="12,6"
+                            Margin="0,0,8,8"
+                            Click="Reprint_Click"/>
+                </WrapPanel>
+
+                <TextBlock x:Name="StatusTextBlock"
+                           TextWrapping="Wrap"
+                           Margin="0,4,0,0"/>
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

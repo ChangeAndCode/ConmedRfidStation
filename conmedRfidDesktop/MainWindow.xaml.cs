@@ -31,22 +31,28 @@ public partial class MainWindow : Window
         Title = $"ConMed RFID Desktop — {user.Username}";
 
         var isAdmin = string.Equals(user.Role, UserRoles.Admin, StringComparison.Ordinal);
+        var isSupervisor = string.Equals(user.Role, UserRoles.Supervisor, StringComparison.Ordinal);
         ComTestTab.Visibility = isAdmin ? Visibility.Visible : Visibility.Collapsed;
         UsersTab.Visibility = isAdmin ? Visibility.Visible : Visibility.Collapsed;
+        CatalogsTab.Visibility = isAdmin ? Visibility.Visible : Visibility.Collapsed;
+        OrdersTab.Visibility = isAdmin || isSupervisor ? Visibility.Visible : Visibility.Collapsed;
+        ReportsTab.Visibility = isAdmin || isSupervisor ? Visibility.Visible : Visibility.Collapsed;
+        WriteTab.Visibility = isAdmin ? Visibility.Visible : Visibility.Collapsed;
+        VerifyTab.Visibility = isAdmin ? Visibility.Visible : Visibility.Collapsed;
+
+        if (isSupervisor)
+        {
+            MainTabControl.SelectedItem = OrdersTab;
+        }
+        else if (isAdmin)
+        {
+            MainTabControl.SelectedItem = UsersTab;
+        }
     }
 
     private void Logout_Click(object sender, RoutedEventArgs e)
     {
         AppSession.Clear();
-        Hide();
-
-        if (App.ShowLogin())
-        {
-            ApplyRoleAccess();
-            Show();
-            return;
-        }
-
         Close();
     }
 

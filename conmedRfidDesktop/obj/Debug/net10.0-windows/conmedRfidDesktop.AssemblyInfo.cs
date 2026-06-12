@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("conmedRfidDesktop")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+ae303612bda4deec28e8244449b3f21205c583bd")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+daa25ff161b20c59c30d69926fda9da4806f1b96")]
 [assembly: System.Reflection.AssemblyProductAttribute("conmedRfidDesktop")]
 [assembly: System.Reflection.AssemblyTitleAttribute("conmedRfidDesktop")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

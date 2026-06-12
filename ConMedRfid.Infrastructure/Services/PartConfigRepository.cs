@@ -88,6 +88,28 @@ public sealed class PartConfigRepository
             .SortBy(config => config.PartNumber)
             .ToListAsync(cancellationToken);
 
+    public async Task<List<PartConfigDocument>> ListActiveSingleScanByExpectedGtinAsync(
+        string expectedGtin,
+        CancellationToken cancellationToken = default) =>
+        await _context.PartConfigs
+            .Find(config =>
+                config.IsActive &&
+                config.ReadingMode == ServiceOrderReadingModes.SingleScan &&
+                config.ExpectedGtin == expectedGtin)
+            .SortBy(config => config.PartNumber)
+            .ToListAsync(cancellationToken);
+
+    public async Task<List<PartConfigDocument>> ListActiveManualByExpectedGtinAsync(
+        string expectedGtin,
+        CancellationToken cancellationToken = default) =>
+        await _context.PartConfigs
+            .Find(config =>
+                config.IsActive &&
+                config.ReadingMode == ServiceOrderReadingModes.Manual &&
+                config.ExpectedGtin == expectedGtin)
+            .SortBy(config => config.PartNumber)
+            .ToListAsync(cancellationToken);
+
     public static ResolvedDoubleScanPartConfig ResolveDoubleScanConfig(PartConfigDocument partConfig)
     {
         if (string.IsNullOrWhiteSpace(partConfig.RfidProgram))

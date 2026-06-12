@@ -62,3 +62,13 @@ C:\Conmed\conmedRfidDesktop\conmedRfidDesktop\obj\Debug\net10.0-windows\LoginWin
 C:\Conmed\conmedRfidDesktop\conmedRfidDesktop\obj\Debug\net10.0-windows\Views\UsersView.baml
 C:\Conmed\conmedRfidDesktop\conmedRfidDesktop\obj\Debug\net10.0-windows\LoginWindow.g.cs
 C:\Conmed\conmedRfidDesktop\conmedRfidDesktop\obj\Debug\net10.0-windows\Views\UsersView.g.cs
+c:\Conmed\conmedRfidDesktop\conmedRfidDesktop\obj\Debug\net10.0-windows\Views\VerificationReportPrintWindow.baml
+c:\Conmed\conmedRfidDesktop\conmedRfidDesktop\obj\Debug\net10.0-windows\Views\VerificationReportsView.baml
+c:\Conmed\conmedRfidDesktop\conmedRfidDesktop\obj\Debug\net10.0-windows\Views\VerificationReportPrintWindow.g.cs
+c:\Conmed\conmedRfidDesktop\conmedRfidDesktop\obj\Debug\net10.0-windows\Views\VerificationReportsView.g.cs
+c:\Conmed\conmedRfidDesktop\conmedRfidDesktop\obj\Debug\net10.0-windows\Views\CatalogAdminView.baml
+c:\Conmed\conmedRfidDesktop\conmedRfidDesktop\obj\Debug\net10.0-windows\Views\CatalogAdminView.g.cs
+C:\Conmed\conmedRfidDesktop\conmedRfidDesktop\obj\Debug\net10.0-windows\HomeWindow.baml
+C:\Conmed\conmedRfidDesktop\conmedRfidDesktop\obj\Debug\net10.0-windows\StationWindow.baml
+C:\Conmed\conmedRfidDesktop\conmedRfidDesktop\obj\Debug\net10.0-windows\HomeWindow.g.cs
+C:\Conmed\conmedRfidDesktop\conmedRfidDesktop\obj\Debug\net10.0-windows\StationWindow.g.cs

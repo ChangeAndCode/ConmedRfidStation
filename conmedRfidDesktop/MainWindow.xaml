@@ -110,16 +110,24 @@
             </Grid>
         </TabItem>
 
-        <TabItem Header="Escritura">
+        <TabItem x:Name="WriteTab" Header="Escritura">
             <views:WriteStationView/>
         </TabItem>
 
-        <TabItem Header="Verificacion">
+        <TabItem x:Name="VerifyTab" Header="Verificacion">
             <views:ReadStationView/>
         </TabItem>
 
         <TabItem x:Name="OrdersTab" Header="Ordenes">
             <views:ServiceOrdersView/>
+        </TabItem>
+
+        <TabItem x:Name="ReportsTab" Header="Reportes">
+            <views:VerificationReportsView/>
+        </TabItem>
+
+        <TabItem x:Name="CatalogsTab" Header="Catalogos">
+            <views:CatalogAdminView/>
         </TabItem>
 
         <TabItem x:Name="UsersTab" Header="Usuarios">

@@ -1,0 +1,293 @@
+using System.Text.RegularExpressions;
+
+namespace ConMedRfid.Core.Gs1;
+
+public static class Gs1Parser
+{
+    private const char GroupSeparator = (char)29;
+    private static readonly Regex NormalizePattern = new(@"[\r\n\t]", RegexOptions.Compiled);
+
+    public static FirstScanParseResult ParseFirstScanBarcode(string firstBarcodeRaw)
+    {
+        var firstScan = ParseGs1Barcode(firstBarcodeRaw);
+
+        if (string.IsNullOrEmpty(firstScan.Fields.Ai01))
+        {
+            throw new InvalidOperationException("La primera lectura no contiene GTIN en AI 01");
+        }
+
+        return new FirstScanParseResult(
+            firstScan.NormalizedRaw,
+            firstScan.Fields,
+            firstScan.Fields.Ai01);
+    }
+
+    public static DoubleScanParseResult ParseDoubleScanReading(
+        DoubleScanValidationConfig partConfig,
+        string firstBarcodeRaw,
+        string secondBarcodeRaw)
+    {
+        var resolvedFirstScan = ParseFirstScanBarcode(firstBarcodeRaw);
+        var secondScan = ParseGs1Barcode(
+            secondBarcodeRaw,
+            new ParseGs1BarcodeOptions(partConfig.ExpectedLotLength));
+
+        if (!string.Equals(resolvedFirstScan.Gtin, partConfig.ExpectedGtin, StringComparison.Ordinal))
+        {
+            throw new InvalidOperationException(
+                "La primera lectura no coincide con el GTIN esperado para el numero de parte");
+        }
+
+        if (string.IsNullOrEmpty(secondScan.Fields.Ai11))
+        {
+            throw new InvalidOperationException("La segunda lectura no contiene fecha de manufactura en AI 11");
+        }
+
+        if (string.IsNullOrEmpty(secondScan.Fields.Ai10))
+        {
+            throw new InvalidOperationException("La segunda lectura no contiene lote en AI 10");
+        }
+
+        var lot = secondScan.Fields.Ai10;
+
+        if (lot.Length != partConfig.ExpectedLotLength)
+        {
+            throw new InvalidOperationException(
+                $"El lote obtenido no cumple la longitud esperada de {partConfig.ExpectedLotLength} caracteres");
+        }
+
+        return new DoubleScanParseResult(
+            resolvedFirstScan.FirstBarcodeRaw,
+            secondScan.NormalizedRaw,
+            resolvedFirstScan.FirstScanFields,
+            secondScan.Fields,
+            resolvedFirstScan.Gtin,
+            lot,
+            secondScan.Fields.Ai11,
+            [
+                "first_scan_ai01_gtin",
+                "second_scan_ai11_manufacture_date",
+                "second_scan_ai10_lot",
+            ]);
+    }
+
+    public static DoubleScanVerificationParseResult ParseDoubleScanVerificationReading(
+        string firstBarcodeRaw,
+        string secondBarcodeRaw)
+    {
+        var resolvedFirstScan = ParseFirstScanBarcode(firstBarcodeRaw);
+        var secondScan = ParseGs1Barcode(secondBarcodeRaw);
+
+        if (string.IsNullOrEmpty(secondScan.Fields.Ai11))
+        {
+            throw new InvalidOperationException("La segunda lectura no contiene fecha de manufactura en AI 11");
+        }
+
+        if (string.IsNullOrEmpty(secondScan.Fields.Ai10))
+        {
+            throw new InvalidOperationException("La segunda lectura no contiene lote en AI 10");
+        }
+
+        return new DoubleScanVerificationParseResult(
+            resolvedFirstScan.FirstBarcodeRaw,
+            secondScan.NormalizedRaw,
+            resolvedFirstScan.FirstScanFields,
+            secondScan.Fields,
+            resolvedFirstScan.Gtin,
+            secondScan.Fields.Ai10,
+            secondScan.Fields.Ai11,
+            [
+                "first_scan_ai01_gtin",
+                "second_scan_ai11_manufacture_date",
+                "second_scan_ai10_lot",
+            ]);
+    }
+
+    public static SingleScanParseResult ParseSingleScanReading(
+        string rawScan,
+        SingleScanValidationConfig? validationConfig = null)
+    {
+        validationConfig ??= new SingleScanValidationConfig();
+
+        var scan = ParseGs1Barcode(
+            rawScan,
+            validationConfig.ExpectedLotLength is int lotLength
+                ? new ParseGs1BarcodeOptions(lotLength)
+                : null);
+
+        if (string.IsNullOrEmpty(scan.Fields.Ai01))
+        {
+            throw new InvalidOperationException("La lectura single scan no contiene GTIN en AI 01");
+        }
+
+        if (string.IsNullOrEmpty(scan.Fields.Ai11))
+        {
+            throw new InvalidOperationException("La lectura single scan no contiene fecha de manufactura en AI 11");
+        }
+
+        if (string.IsNullOrEmpty(scan.Fields.Ai10))
+        {
+            throw new InvalidOperationException("La lectura single scan no contiene lote en AI 10");
+        }
+
+        if (!string.IsNullOrEmpty(validationConfig.ExpectedGtin)
+            && !string.Equals(scan.Fields.Ai01, validationConfig.ExpectedGtin, StringComparison.Ordinal))
+        {
+            throw new InvalidOperationException(
+                "La lectura single scan no coincide con el GTIN esperado para el numero de parte");
+        }
+
+        if (validationConfig.ExpectedLotLength is int expectedLotLength
+            && scan.Fields.Ai10.Length != expectedLotLength)
+        {
+            throw new InvalidOperationException(
+                $"El lote obtenido no cumple la longitud esperada de {expectedLotLength} caracteres");
+        }
+
+        return new SingleScanParseResult(
+            scan.NormalizedRaw,
+            scan.Fields,
+            scan.Fields.Ai01,
+            scan.Fields.Ai10,
+            scan.Fields.Ai11,
+            [
+                "single_scan_ai01_gtin",
+                "single_scan_ai11_manufacture_date",
+                "single_scan_ai10_lot",
+            ]);
+    }
+
+    private sealed record ParseGs1BarcodeOptions(int? ExpectedLotLength = null);
+
+    private static ParsedGs1Barcode ParseGs1Barcode(string raw, ParseGs1BarcodeOptions? options = null)
+    {
+        options ??= new ParseGs1BarcodeOptions();
+        var normalizedRaw = NormalizeScanValue(raw);
+        var fields = new Gs1Fields();
+        var cursor = 0;
+
+        while (cursor < normalizedRaw.Length)
+        {
+            if (normalizedRaw[cursor] == GroupSeparator)
+            {
+                cursor += 1;
+                continue;
+            }
+
+            var ai3 = normalizedRaw.Substring(cursor, Math.Min(3, normalizedRaw.Length - cursor));
+
+            if (ai3 == "241")
+            {
+                var valueStart = cursor + 3;
+                var separatorIndex = normalizedRaw.IndexOf(GroupSeparator, valueStart);
+                var value = separatorIndex == -1
+                    ? normalizedRaw[valueStart..]
+                    : normalizedRaw[valueStart..separatorIndex];
+
+                if (string.IsNullOrEmpty(value))
+                {
+                    throw new InvalidOperationException("El codigo GS1 no contiene un identificador valido en AI 241");
+                }
+
+                fields = fields with { Ai241 = value };
+                cursor = separatorIndex == -1 ? normalizedRaw.Length : separatorIndex + 1;
+                continue;
+            }
+
+            var ai = normalizedRaw.Substring(cursor, Math.Min(2, normalizedRaw.Length - cursor));
+
+            if (ai == "01")
+            {
+                if (cursor + 16 > normalizedRaw.Length)
+                {
+                    throw new InvalidOperationException("El codigo GS1 no contiene un GTIN valido en AI 01");
+                }
+
+                var value = normalizedRaw.Substring(cursor + 2, 14);
+
+                if (value.Length != 14)
+                {
+                    throw new InvalidOperationException("El codigo GS1 no contiene un GTIN valido en AI 01");
+                }
+
+                fields = fields with { Ai01 = value };
+                cursor += 16;
+                continue;
+            }
+
+            if (ai == "11")
+            {
+                if (cursor + 8 > normalizedRaw.Length)
+                {
+                    throw new InvalidOperationException("El codigo GS1 no contiene una fecha valida en AI 11");
+                }
+
+                var value = normalizedRaw.Substring(cursor + 2, 6);
+
+                if (value.Length != 6)
+                {
+                    throw new InvalidOperationException("El codigo GS1 no contiene una fecha valida en AI 11");
+                }
+
+                fields = fields with { Ai11 = value };
+                cursor += 8;
+                continue;
+            }
+
+            if (ai == "10")
+            {
+                var lotStart = cursor + 2;
+                var resolvedLot = ResolveVariableLengthField(normalizedRaw, lotStart, options);
+                var value = resolvedLot.Value;
+
+                if (string.IsNullOrEmpty(value))
+                {
+                    throw new InvalidOperationException("El codigo GS1 no contiene un lote valido en AI 10");
+                }
+
+                fields = fields with { Ai10 = value };
+                cursor = resolvedLot.NextCursor;
+                continue;
+            }
+
+            throw new InvalidOperationException($"AI GS1 no soportado: {ai}");
+        }
+
+        return new ParsedGs1Barcode(raw, normalizedRaw, fields);
+    }
+
+    private static (string Value, int NextCursor) ResolveVariableLengthField(
+        string normalizedRaw,
+        int valueStart,
+        ParseGs1BarcodeOptions options)
+    {
+        var separatorIndex = normalizedRaw.IndexOf(GroupSeparator, valueStart);
+
+        if (separatorIndex != -1)
+        {
+            return (normalizedRaw[valueStart..separatorIndex], separatorIndex + 1);
+        }
+
+        if (options.ExpectedLotLength is int expectedLotLength)
+        {
+            var lotEnd = valueStart + expectedLotLength;
+            var value = normalizedRaw.Substring(
+                valueStart,
+                Math.Min(expectedLotLength, normalizedRaw.Length - valueStart));
+
+            return (value, lotEnd);
+        }
+
+        var nextAi241Index = normalizedRaw.IndexOf("241", valueStart + 1, StringComparison.Ordinal);
+
+        if (nextAi241Index != -1)
+        {
+            return (normalizedRaw[valueStart..nextAi241Index], nextAi241Index);
+        }
+
+        return (normalizedRaw[valueStart..], normalizedRaw.Length);
+    }
+
+    private static string NormalizeScanValue(string raw) =>
+        NormalizePattern.Replace(raw, string.Empty).Trim();
+}

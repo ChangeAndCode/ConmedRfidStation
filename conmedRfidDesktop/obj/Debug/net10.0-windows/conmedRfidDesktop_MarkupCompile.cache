@@ -10,11 +10,11 @@ none
 false
 TRACE;DEBUG;NET;NET10_0;NETCOREAPP;WINDOWS;WINDOWS7_0;NET5_0_OR_GREATER;NET6_0_OR_GREATER;NET7_0_OR_GREATER;NET8_0_OR_GREATER;NET9_0_OR_GREATER;NET10_0_OR_GREATER;NETCOREAPP3_0_OR_GREATER;NETCOREAPP3_1_OR_GREATER;WINDOWS7_0_OR_GREATER
 c:\Conmed\conmedRfidDesktop\conmedRfidDesktop\App.xaml
-6551515101
+11-1033379340
 
-11-228566554
+181773169192
 216-1652957299
-LoginWindow.xaml;MainWindow.xaml;Views\ReadStationView.xaml;Views\ServiceOrdersView.xaml;Views\UsersView.xaml;Views\WriteStationView.xaml;
+HomeWindow.xaml;LoginWindow.xaml;MainWindow.xaml;StationWindow.xaml;Views\CatalogAdminView.xaml;Views\ReadStationView.xaml;Views\ServiceOrdersView.xaml;Views\UsersView.xaml;Views\VerificationReportPrintWindow.xaml;Views\VerificationReportsView.xaml;Views\WriteStationView.xaml;
 
 False
 

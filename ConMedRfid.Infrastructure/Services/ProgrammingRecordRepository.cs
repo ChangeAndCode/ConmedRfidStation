@@ -205,14 +205,43 @@ public sealed class ProgrammingRecordRepository
         return document;
     }
 
+    public async Task<List<ProgrammingRecordDocument>> ListProgrammedByServiceOrderAsync(
+        string serviceOrderId,
+        CancellationToken cancellationToken = default) =>
+        await _context.ProgrammingRecords
+            .Find(record =>
+                record.ServiceOrderId == serviceOrderId &&
+                record.Status == ProgrammingRecordStatuses.Programmed)
+            .SortByDescending(record => record.ProgrammedAt)
+            .ThenByDescending(record => record.CreatedAt)
+            .ToListAsync(cancellationToken);
+
+    public async Task<List<ProgrammingRecordDocument>> ListVerifiedByServiceOrderAsync(
+        string serviceOrderId,
+        CancellationToken cancellationToken = default) =>
+        await _context.ProgrammingRecords
+            .Find(record =>
+                record.ServiceOrderId == serviceOrderId &&
+                record.Status == ProgrammingRecordStatuses.Verified)
+            .SortBy(record => record.CreatedAt)
+            .ThenBy(record => record.VerifiedAt)
+            .ToListAsync(cancellationToken);
+
     public async Task MarkVerifiedAsync(
         string id,
+        ProgrammingVerificationDocument? verification = null,
         CancellationToken cancellationToken = default)
     {
         var update = Builders<ProgrammingRecordDocument>.Update
             .Set(record => record.Status, ProgrammingRecordStatuses.Verified)
             .Set(record => record.VerifiedAt, DateTime.UtcNow)
-            .Set(record => record.UpdatedAt, DateTime.UtcNow);
+            .Set(record => record.UpdatedAt, DateTime.UtcNow)
+            .Set(record => record.VerificationMatchedBy, verification is null ? null : "rfid_tag");
+
+        if (verification is not null)
+        {
+            update = update.Set(record => record.VerificationData, verification);
+        }
 
         await _context.ProgrammingRecords.UpdateOneAsync(
             record => record.Id == id,

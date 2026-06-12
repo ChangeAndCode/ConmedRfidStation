@@ -1,0 +1,228 @@
+<UserControl x:Class="conmedRfidDesktop.Views.ServiceOrdersView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             Loaded="ServiceOrdersView_Loaded">
+    <Grid Margin="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="140"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Grid.Row="0"
+                   Text="Ordenes de servicio"
+                   FontSize="18"
+                   FontWeight="SemiBold"
+                   Margin="0,0,0,12"/>
+
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,8">
+            <TextBlock Text="Status:" VerticalAlignment="Center" Margin="0,0,8,0"/>
+            <ComboBox x:Name="FilterStatusCombo"
+                      Width="120"
+                      Margin="0,0,12,0"
+                      SelectionChanged="FilterStatusCombo_SelectionChanged"/>
+            <Button Content="Actualizar"
+                    Padding="12,6"
+                    Click="Refresh_Click"/>
+        </StackPanel>
+
+        <DataGrid x:Name="OrdersGrid"
+                  Grid.Row="2"
+                  AutoGenerateColumns="False"
+                  IsReadOnly="True"
+                  SelectionMode="Single"
+                  SelectionChanged="OrdersGrid_SelectionChanged"
+                  Margin="0,0,0,12">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Folio" Binding="{Binding Folio}" Width="140"/>
+                <DataGridTextColumn Header="Modo" Binding="{Binding ReadingMode}" Width="90"/>
+                <DataGridTextColumn Header="Part" Binding="{Binding PartNumber}" Width="90"/>
+                <DataGridTextColumn Header="GTIN" Binding="{Binding Gtin}" Width="130"/>
+                <DataGridTextColumn Header="Qty" Binding="{Binding Quantity}" Width="50"/>
+                <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="70"/>
+                <DataGridTextColumn Header="Cap" Binding="{Binding ReservedCount}" Width="45"/>
+                <DataGridTextColumn Header="Prog" Binding="{Binding ProgrammedCount}" Width="50"/>
+                <DataGridTextColumn Header="Ver" Binding="{Binding VerifiedCount}" Width="45"/>
+                <DataGridTextColumn Header="Pend" Binding="{Binding RemainingToCapture}" Width="50"/>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <Grid x:Name="OrdersManagePanel" Grid.Row="3" Margin="0,0,0,12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="16"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" Padding="10" CornerRadius="4" Background="#FFF8F8F8">
+                <StackPanel>
+                    <TextBlock Text="Nueva orden" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="16"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Modo:" VerticalAlignment="Center" Margin="0,0,8,8"/>
+                        <ComboBox x:Name="CreateModeCombo"
+                                  Grid.Row="0" Grid.Column="1"
+                                  Margin="0,0,0,8"
+                                  SelectionChanged="CreateModeCombo_SelectionChanged"/>
+
+                        <TextBlock Grid.Row="0" Grid.Column="3" Text="Cantidad:" VerticalAlignment="Center" Margin="0,0,8,8"/>
+                        <TextBox x:Name="CreateQuantityTextBox"
+                                 Grid.Row="0" Grid.Column="4"
+                                 Margin="0,0,0,8"/>
+
+                        <TextBlock x:Name="CreateGs1Label"
+                                   Grid.Row="1" Grid.Column="0"
+                                   Text="Codigo GS1:"
+                                   VerticalAlignment="Center"
+                                   Margin="0,0,8,8"/>
+                        <TextBox x:Name="CreateGs1ScanTextBox"
+                                 Grid.Row="1" Grid.Column="1"
+                                 Grid.ColumnSpan="3"
+                                 Margin="0,0,0,8"/>
+                        <Button x:Name="ResolveGs1Button"
+                                Grid.Row="1" Grid.Column="4"
+                                Content="Resolver GS1"
+                                Padding="12,6"
+                                Margin="0,0,0,8"
+                                Click="ResolveGs1_Click"/>
+
+                        <TextBlock x:Name="CreateGs1SecondLabel"
+                                   Grid.Row="2" Grid.Column="0"
+                                   Text="2do GS1:"
+                                   VerticalAlignment="Center"
+                                   Margin="0,0,8,8"
+                                   Visibility="Collapsed"/>
+                        <TextBox x:Name="CreateGs1SecondScanTextBox"
+                                 Grid.Row="2" Grid.Column="1"
+                                 Grid.ColumnSpan="3"
+                                 Margin="0,0,0,8"
+                                 Visibility="Collapsed"/>
+
+                        <TextBlock x:Name="CreatePartLabel"
+                                   Grid.Row="3" Grid.Column="0"
+                                   Text="Part:" VerticalAlignment="Center" Margin="0,0,8,8"/>
+                        <ComboBox x:Name="CreatePartCombo"
+                                  Grid.Row="3" Grid.Column="1"
+                                  DisplayMemberPath="PartNumber"
+                                  Margin="0,0,0,8"/>
+
+                        <TextBlock x:Name="CreateGtinLabel"
+                                   Grid.Row="3" Grid.Column="3"
+                                   Text="GTIN:" VerticalAlignment="Center" Margin="0,0,8,8"/>
+                        <ComboBox x:Name="CreateGtinCombo"
+                                  Grid.Row="3" Grid.Column="4"
+                                  DisplayMemberPath="Value"
+                                  Margin="0,0,0,8"/>
+
+                        <TextBlock Grid.Row="4" Grid.Column="0" Text="Notas:" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <TextBox x:Name="CreateNotesTextBox" Grid.Row="4" Grid.Column="1"/>
+
+                        <TextBlock x:Name="CreateProgramLabel"
+                                   Grid.Row="4" Grid.Column="3"
+                                   Text="RFID Prog:" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <ComboBox x:Name="CreateProgramCombo"
+                                  Grid.Row="4" Grid.Column="4"
+                                  DisplayMemberPath="Value"/>
+                    </Grid>
+                    <WrapPanel Margin="0,10,0,0">
+                        <Button Content="Crear orden"
+                                Padding="12,6"
+                                Margin="0,0,8,0"
+                                Click="CreateOrder_Click"/>
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+
+            <Border Grid.Column="2" Padding="10" CornerRadius="4" Background="#FFF8F8F8">
+                <StackPanel>
+                    <TextBlock Text="Orden seleccionada" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="16"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Cantidad:" VerticalAlignment="Center" Margin="0,0,8,8"/>
+                        <TextBox x:Name="EditQuantityTextBox" Grid.Row="0" Grid.Column="1" Margin="0,0,0,8"/>
+
+                        <TextBlock Grid.Row="0" Grid.Column="3" Text="Status:" VerticalAlignment="Center" Margin="0,0,8,8"/>
+                        <ComboBox x:Name="EditStatusCombo" Grid.Row="0" Grid.Column="4" Margin="0,0,0,8"/>
+
+                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Notas:" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <TextBox x:Name="EditNotesTextBox" Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="4"/>
+                    </Grid>
+                    <WrapPanel Margin="0,10,0,0">
+                        <Button Content="Guardar"
+                                Padding="12,6"
+                                Margin="0,0,8,0"
+                                Click="SaveOrder_Click"/>
+                        <Button Content="Falta producto"
+                                Padding="12,6"
+                                Margin="0,0,8,0"
+                                Click="MissingProduct_Click"/>
+                        <Button Content="Sobra producto"
+                                Padding="12,6"
+                                Click="ExtraProduct_Click"/>
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <Grid x:Name="ChangeRequestsPanel" Grid.Row="4">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+            <DockPanel Grid.Row="0" Margin="0,0,0,6">
+                <TextBlock Text="Solicitudes pendientes" FontWeight="SemiBold"/>
+                <Button x:Name="ResolveRequestButton"
+                        Content="Resolver seleccion"
+                        DockPanel.Dock="Right"
+                        Padding="12,6"
+                        Click="ResolveRequest_Click"/>
+            </DockPanel>
+            <DataGrid x:Name="RequestsGrid"
+                      Grid.Row="1"
+                      AutoGenerateColumns="False"
+                      IsReadOnly="True"
+                      SelectionMode="Single">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Folio" Binding="{Binding ServiceOrderFolio}" Width="140"/>
+                    <DataGridTextColumn Header="Tipo" Binding="{Binding RequestType}" Width="120"/>
+                    <DataGridTextColumn Header="Creada" Binding="{Binding CreatedAt}" Width="140"/>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Grid>
+
+        <TextBlock x:Name="StatusTextBlock"
+                   Grid.Row="5"
+                   Margin="0,8,0,0"
+                   TextWrapping="Wrap"/>
+    </Grid>
+</UserControl>

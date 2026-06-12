@@ -10,7 +10,7 @@
         "projectUniqueName": "C:\\Conmed\\conmedRfidDesktop\\ConMedRfid.Core\\ConMedRfid.Core.csproj",
         "projectName": "ConMedRfid.Core",
         "projectPath": "C:\\Conmed\\conmedRfidDesktop\\ConMedRfid.Core\\ConMedRfid.Core.csproj",
-        "packagesPath": "C:\\Users\\rober\\AppData\\Local\\Temp\\cursor-sandbox-cache\\e6a9763a7e743f4558320a45369f88e8\\nuget",
+        "packagesPath": "C:\\Users\\rober\\AppData\\Local\\Temp\\cursor-sandbox-cache\\304658c714dd524deaa227f252afcaff\\nuget",
         "outputPath": "C:\\Conmed\\conmedRfidDesktop\\ConMedRfid.Core\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
@@ -353,7 +353,7 @@
         "projectUniqueName": "C:\\Conmed\\conmedRfidDesktop\\ConMedRfid.Infrastructure\\ConMedRfid.Infrastructure.csproj",
         "projectName": "ConMedRfid.Infrastructure",
         "projectPath": "C:\\Conmed\\conmedRfidDesktop\\ConMedRfid.Infrastructure\\ConMedRfid.Infrastructure.csproj",
-        "packagesPath": "C:\\Users\\rober\\AppData\\Local\\Temp\\cursor-sandbox-cache\\e6a9763a7e743f4558320a45369f88e8\\nuget",
+        "packagesPath": "C:\\Users\\rober\\AppData\\Local\\Temp\\cursor-sandbox-cache\\304658c714dd524deaa227f252afcaff\\nuget",
         "outputPath": "C:\\Conmed\\conmedRfidDesktop\\ConMedRfid.Infrastructure\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
@@ -700,7 +700,7 @@
         "projectUniqueName": "C:\\Conmed\\conmedRfidDesktop\\ConMedRfid.Tests\\ConMedRfid.Tests.csproj",
         "projectName": "ConMedRfid.Tests",
         "projectPath": "C:\\Conmed\\conmedRfidDesktop\\ConMedRfid.Tests\\ConMedRfid.Tests.csproj",
-        "packagesPath": "C:\\Users\\rober\\AppData\\Local\\Temp\\cursor-sandbox-cache\\e6a9763a7e743f4558320a45369f88e8\\nuget",
+        "packagesPath": "C:\\Users\\rober\\AppData\\Local\\Temp\\cursor-sandbox-cache\\304658c714dd524deaa227f252afcaff\\nuget",
         "outputPath": "C:\\Conmed\\conmedRfidDesktop\\ConMedRfid.Tests\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
