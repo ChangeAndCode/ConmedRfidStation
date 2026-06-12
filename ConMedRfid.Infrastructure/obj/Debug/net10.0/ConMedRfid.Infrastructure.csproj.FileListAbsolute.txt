@@ -1,0 +1,15 @@
+c:\Conmed\conmedRfidDesktop\ConMedRfid.Infrastructure\bin\Debug\net10.0\ConMedRfid.Infrastructure.deps.json
+c:\Conmed\conmedRfidDesktop\ConMedRfid.Infrastructure\bin\Debug\net10.0\ConMedRfid.Infrastructure.dll
+c:\Conmed\conmedRfidDesktop\ConMedRfid.Infrastructure\bin\Debug\net10.0\ConMedRfid.Infrastructure.pdb
+c:\Conmed\conmedRfidDesktop\ConMedRfid.Infrastructure\bin\Debug\net10.0\ConMedRfid.Core.dll
+c:\Conmed\conmedRfidDesktop\ConMedRfid.Infrastructure\bin\Debug\net10.0\ConMedRfid.Core.pdb
+c:\Conmed\conmedRfidDesktop\ConMedRfid.Infrastructure\obj\Debug\net10.0\ConMedRfid.Infrastructure.csproj.AssemblyReference.cache
+c:\Conmed\conmedRfidDesktop\ConMedRfid.Infrastructure\obj\Debug\net10.0\ConMedRfid.Infrastructure.GeneratedMSBuildEditorConfig.editorconfig
+c:\Conmed\conmedRfidDesktop\ConMedRfid.Infrastructure\obj\Debug\net10.0\ConMedRfid.Infrastructure.AssemblyInfoInputs.cache
+c:\Conmed\conmedRfidDesktop\ConMedRfid.Infrastructure\obj\Debug\net10.0\ConMedRfid.Infrastructure.AssemblyInfo.cs
+c:\Conmed\conmedRfidDesktop\ConMedRfid.Infrastructure\obj\Debug\net10.0\ConMedRfid.Infrastructure.csproj.CoreCompileInputs.cache
+c:\Conmed\conmedRfidDesktop\ConMedRfid.Infrastructure\obj\Debug\net10.0\ConMedRf.35915B0C.Up2Date
+c:\Conmed\conmedRfidDesktop\ConMedRfid.Infrastructure\obj\Debug\net10.0\ConMedRfid.Infrastructure.dll
+c:\Conmed\conmedRfidDesktop\ConMedRfid.Infrastructure\obj\Debug\net10.0\refint\ConMedRfid.Infrastructure.dll
+c:\Conmed\conmedRfidDesktop\ConMedRfid.Infrastructure\obj\Debug\net10.0\ConMedRfid.Infrastructure.pdb
+c:\Conmed\conmedRfidDesktop\ConMedRfid.Infrastructure\obj\Debug\net10.0\ref\ConMedRfid.Infrastructure.dll

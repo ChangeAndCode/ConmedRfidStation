@@ -1,0 +1,103 @@
+﻿<Window x:Class="conmedRfidDesktop.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:views="clr-namespace:conmedRfidDesktop.Views"
+        mc:Ignorable="d"
+        Title="ConMed RFID Desktop"
+        Height="640"
+        Width="980"
+        MinHeight="560"
+        MinWidth="860">
+    <TabControl Margin="8">
+        <TabItem Header="Prueba COM">
+            <Grid Margin="16">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <TextBlock Grid.Row="0"
+                           Text="Prueba de comunicacion RFID (STPv3 / COM)"
+                           FontSize="20"
+                           FontWeight="SemiBold"
+                           Margin="0,0,0,12"/>
+
+                <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,12">
+                    <TextBlock Text="Puerto COM:" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <ComboBox x:Name="ComPortCombo"
+                              Width="140"
+                              Margin="0,0,8,0"/>
+                    <Button Content="Actualizar puertos"
+                            Padding="12,6"
+                            Click="RefreshPorts_Click"/>
+                </StackPanel>
+
+                <WrapPanel Grid.Row="2" Margin="0,0,0,12">
+                    <Button Content="Leer Tag ID"
+                            Padding="12,6"
+                            Margin="0,0,8,8"
+                            Click="ReadTagId_Click"/>
+                    <Button Content="Leer payload"
+                            Padding="12,6"
+                            Margin="0,0,8,8"
+                            Click="ReadPayload_Click"/>
+                    <Button Content="Escribir payload"
+                            Padding="12,6"
+                            Margin="0,0,8,8"
+                            Click="WritePayload_Click"/>
+                    <Button Content="Escribir espacios (prueba)"
+                            Padding="12,6"
+                            Margin="0,0,8,8"
+                            Click="WriteBlankPayload_Click"/>
+                </WrapPanel>
+
+                <Grid Grid.Row="3">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0" Text="Tag ID" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                    <TextBox x:Name="TagIdTextBox"
+                             Grid.Row="1"
+                             Margin="0,0,0,12"
+                             FontFamily="Consolas"
+                             IsReadOnly="True"/>
+
+                    <TextBlock Grid.Row="2" Text="Payload hex (96 chars)" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                    <TextBox x:Name="PayloadTextBox"
+                             Grid.Row="3"
+                             FontFamily="Consolas"
+                             TextWrapping="Wrap"
+                             AcceptsReturn="True"
+                             VerticalScrollBarVisibility="Auto"/>
+                </Grid>
+
+                <Border Grid.Row="4"
+                        Margin="0,12,0,0"
+                        Padding="10"
+                        CornerRadius="4"
+                        Background="#FFF4F4F5">
+                    <TextBlock x:Name="StatusTextBlock"
+                               Text="Selecciona un puerto COM y acerca una etiqueta al lector."
+                               TextWrapping="Wrap"/>
+                </Border>
+            </Grid>
+        </TabItem>
+
+        <TabItem Header="Escritura">
+            <views:WriteStationView/>
+        </TabItem>
+
+        <TabItem Header="Verificacion">
+            <views:ReadStationView/>
+        </TabItem>
+    </TabControl>
+</Window>

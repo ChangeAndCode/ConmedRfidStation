@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="conmedRfidDesktop/conmedRfidDesktop.csproj" />
+  <Project Path="ConMedRfid.Core/ConMedRfid.Core.csproj" />
+  <Project Path="ConMedRfid.Infrastructure/ConMedRfid.Infrastructure.csproj" />
+  <Project Path="ConMedRfid.Tests/ConMedRfid.Tests.csproj" />
+</Solution>

@@ -1,0 +1,12 @@
+c:\Conmed\conmedRfidDesktop\ConMedRfid.Core\obj\Debug\net10.0\ConMedRfid.Core.csproj.AssemblyReference.cache
+c:\Conmed\conmedRfidDesktop\ConMedRfid.Core\obj\Debug\net10.0\ConMedRfid.Core.GeneratedMSBuildEditorConfig.editorconfig
+c:\Conmed\conmedRfidDesktop\ConMedRfid.Core\obj\Debug\net10.0\ConMedRfid.Core.AssemblyInfoInputs.cache
+c:\Conmed\conmedRfidDesktop\ConMedRfid.Core\obj\Debug\net10.0\ConMedRfid.Core.AssemblyInfo.cs
+c:\Conmed\conmedRfidDesktop\ConMedRfid.Core\obj\Debug\net10.0\ConMedRfid.Core.csproj.CoreCompileInputs.cache
+c:\Conmed\conmedRfidDesktop\ConMedRfid.Core\bin\Debug\net10.0\ConMedRfid.Core.deps.json
+c:\Conmed\conmedRfidDesktop\ConMedRfid.Core\bin\Debug\net10.0\ConMedRfid.Core.dll
+c:\Conmed\conmedRfidDesktop\ConMedRfid.Core\bin\Debug\net10.0\ConMedRfid.Core.pdb
+c:\Conmed\conmedRfidDesktop\ConMedRfid.Core\obj\Debug\net10.0\ConMedRfid.Core.dll
+c:\Conmed\conmedRfidDesktop\ConMedRfid.Core\obj\Debug\net10.0\refint\ConMedRfid.Core.dll
+c:\Conmed\conmedRfidDesktop\ConMedRfid.Core\obj\Debug\net10.0\ConMedRfid.Core.pdb
+c:\Conmed\conmedRfidDesktop\ConMedRfid.Core\obj\Debug\net10.0\ref\ConMedRfid.Core.dll

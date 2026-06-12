@@ -1,0 +1,128 @@
+using ConMedRfid.Core.Legacy;
+using ConMedRfid.Infrastructure.Documents;
+using ConMedRfid.Infrastructure.Persistence;
+using MongoDB.Bson;
+using MongoDB.Driver;
+
+namespace ConMedRfid.Infrastructure.Services;
+
+public sealed record CompleteProgrammingRecordInput(
+    string? ExistingRecordId,
+    string BackendPartNumber,
+    string LegacyRfidPartNumber,
+    string? PartConfigId,
+    string? ServiceOrderId,
+    string? ServiceOrderFolio,
+    string Lot,
+    string ManufactureDate,
+    string TagId,
+    string AuthCode,
+    string PayloadHex,
+    string SerialPortPath);
+
+public sealed class ProgrammingRecordRepository
+{
+    private readonly MongoDbContext _context;
+
+    public ProgrammingRecordRepository(MongoDbContext context)
+    {
+        _context = context;
+    }
+
+    public async Task<List<ProgrammingRecordDocument>> ListCapturedAsync(
+        CancellationToken cancellationToken = default)
+    {
+        return await _context.ProgrammingRecords
+            .Find(record => record.Status == ProgrammingRecordStatuses.Captured)
+            .SortByDescending(record => record.CreatedAt)
+            .Limit(100)
+            .ToListAsync(cancellationToken);
+    }
+
+    public async Task<ProgrammingRecordDocument?> FindByIdAsync(
+        string id,
+        CancellationToken cancellationToken = default)
+    {
+        return await _context.ProgrammingRecords
+            .Find(record => record.Id == id)
+            .FirstOrDefaultAsync(cancellationToken);
+    }
+
+    public async Task<ProgrammingRecordDocument> CompleteProgrammingAsync(
+        CompleteProgrammingRecordInput input,
+        CancellationToken cancellationToken = default)
+    {
+        var now = DateTime.UtcNow;
+        var programmingData = new ProgrammingExecutionDocument
+        {
+            Connection = new ProgrammingConnectionDocument
+            {
+                Method = "serial_port",
+                SerialPortPath = input.SerialPortPath,
+            },
+            Rfid = new ProgrammingRfidDocument
+            {
+                AuthCode = input.AuthCode,
+                BackendPartNumber = input.BackendPartNumber,
+                LegacyRfidPartNumber = input.LegacyRfidPartNumber,
+                PayloadHex = input.PayloadHex,
+                TagByteLength = LegacyTagLayout.TotalBytes,
+                TagId = input.TagId,
+            },
+        };
+
+        if (!string.IsNullOrWhiteSpace(input.ExistingRecordId))
+        {
+            var update = Builders<ProgrammingRecordDocument>.Update
+                .Set(record => record.Status, ProgrammingRecordStatuses.Programmed)
+                .Set(record => record.ProgrammedAt, now)
+                .Set(record => record.ProgrammingData, programmingData)
+                .Set(record => record.Lot, input.Lot)
+                .Set(record => record.ManufactureDate, input.ManufactureDate)
+                .Set(record => record.UpdatedAt, now);
+
+            await _context.ProgrammingRecords.UpdateOneAsync(
+                record => record.Id == input.ExistingRecordId,
+                update,
+                cancellationToken: cancellationToken);
+
+            return (await FindByIdAsync(input.ExistingRecordId, cancellationToken))!;
+        }
+
+        var document = new ProgrammingRecordDocument
+        {
+            Mode = "manual",
+            SourceType = "manual_read",
+            SourceReadId = ObjectId.GenerateNewId().ToString(),
+            ServiceOrderId = input.ServiceOrderId,
+            ServiceOrderFolio = input.ServiceOrderFolio,
+            PartConfigId = input.PartConfigId,
+            PartNumber = input.BackendPartNumber,
+            Lot = input.Lot,
+            ManufactureDate = input.ManufactureDate,
+            Status = ProgrammingRecordStatuses.Programmed,
+            ProgrammedAt = now,
+            ProgrammingData = programmingData,
+            CreatedAt = now,
+            UpdatedAt = now,
+        };
+
+        await _context.ProgrammingRecords.InsertOneAsync(document, cancellationToken: cancellationToken);
+        return document;
+    }
+
+    public async Task MarkVerifiedAsync(
+        string id,
+        CancellationToken cancellationToken = default)
+    {
+        var update = Builders<ProgrammingRecordDocument>.Update
+            .Set(record => record.Status, ProgrammingRecordStatuses.Verified)
+            .Set(record => record.VerifiedAt, DateTime.UtcNow)
+            .Set(record => record.UpdatedAt, DateTime.UtcNow);
+
+        await _context.ProgrammingRecords.UpdateOneAsync(
+            record => record.Id == id,
+            update,
+            cancellationToken: cancellationToken);
+    }
+}
