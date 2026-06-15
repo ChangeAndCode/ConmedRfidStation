@@ -24,8 +24,30 @@ public sealed class ActiveServiceOrderService
         _programming = new ServiceOrderProgrammingService(context);
     }
 
-    public async Task<ActiveServiceOrderResolution?> TryResolveAsync(
+    public Task<ActiveServiceOrderResolution?> TryResolveForProgrammingAsync(
+        CancellationToken cancellationToken = default) =>
+        TryResolveAsync(static progress => progress.RemainingToProgram > 0, cancellationToken);
+
+    public Task<ActiveServiceOrderResolution?> TryResolveForVerificationAsync(
+        CancellationToken cancellationToken = default) =>
+        TryResolveAsync(static progress => progress.RemainingToVerify > 0, cancellationToken);
+
+    public Task<ActiveServiceOrderResolution?> TryResolveAsync(
+        CancellationToken cancellationToken = default) =>
+        TryResolveForProgrammingAsync(cancellationToken);
+
+    public async Task<ServiceOrderWithProgress> RequireAsync(
         CancellationToken cancellationToken = default)
+    {
+        var resolution = await TryResolveForProgrammingAsync(cancellationToken)
+            ?? throw new InvalidOperationException(NoActiveOrderMessage);
+
+        return resolution.Active;
+    }
+
+    private async Task<ActiveServiceOrderResolution?> TryResolveAsync(
+        Func<ServiceOrderProgress, bool> hasRemainingWork,
+        CancellationToken cancellationToken)
     {
         var openOrders = await _orders.ListOpenAsync(cancellationToken);
         if (openOrders.Count == 0)
@@ -38,20 +60,26 @@ public sealed class ActiveServiceOrderService
             .ThenBy(order => order.Folio, StringComparer.Ordinal)
             .ToList();
 
-        var active = ordered[0];
-        var progress = await _programming.GetProgressAsync(active.Id, active.Quantity, cancellationToken);
+        ServiceOrderWithProgress? active = null;
+        var eligibleOpenOrders = new List<ServiceOrderDocument>();
 
-        return new ActiveServiceOrderResolution(
-            new ServiceOrderWithProgress(active, progress),
-            ordered);
-    }
+        foreach (var order in ordered)
+        {
+            var progress = await _programming.GetProgressAsync(order.Id, order.Quantity, cancellationToken);
+            if (!hasRemainingWork(progress))
+            {
+                continue;
+            }
 
-    public async Task<ServiceOrderWithProgress> RequireAsync(
-        CancellationToken cancellationToken = default)
-    {
-        var resolution = await TryResolveAsync(cancellationToken)
-            ?? throw new InvalidOperationException(NoActiveOrderMessage);
+            eligibleOpenOrders.Add(order);
+            active ??= new ServiceOrderWithProgress(order, progress);
+        }
 
-        return resolution.Active;
+        if (active is null)
+        {
+            return null;
+        }
+
+        return new ActiveServiceOrderResolution(active, eligibleOpenOrders);
     }
 }

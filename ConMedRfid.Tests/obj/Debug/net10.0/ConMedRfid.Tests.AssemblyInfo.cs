@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("ConMedRfid.Tests")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+75d7e46dd4f7e7a62966cc29f2e8f5a1deddc710")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+4c139f1bd62bc9551d03e4c96aa08ed89d75e427")]
 [assembly: System.Reflection.AssemblyProductAttribute("ConMedRfid.Tests")]
 [assembly: System.Reflection.AssemblyTitleAttribute("ConMedRfid.Tests")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

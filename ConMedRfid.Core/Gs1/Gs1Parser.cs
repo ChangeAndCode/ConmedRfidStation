@@ -6,6 +6,9 @@ public static class Gs1Parser
 {
     private const char GroupSeparator = (char)29;
     private static readonly Regex NormalizePattern = new(@"[\r\n\t]", RegexOptions.Compiled);
+    private static readonly Regex HumanReadableAiPattern = new(@"\((\d{2,3})\)", RegexOptions.Compiled);
+    private static readonly Regex ScannerAiEqualsPattern = new(@"\)(\d{2,3})=", RegexOptions.Compiled);
+    private static readonly Regex LeadingAiEqualsPattern = new(@"^(\d{2,3})=", RegexOptions.Compiled);
 
     public static FirstScanParseResult ParseFirstScanBarcode(string firstBarcodeRaw)
     {
@@ -288,6 +291,27 @@ public static class Gs1Parser
         return (normalizedRaw[valueStart..], normalizedRaw.Length);
     }
 
-    private static string NormalizeScanValue(string raw) =>
-        NormalizePattern.Replace(raw, string.Empty).Trim();
+    private static string NormalizeScanValue(string raw)
+    {
+        var normalized = NormalizePattern.Replace(raw, string.Empty).Trim();
+
+        if (normalized.Contains('('))
+        {
+            normalized = HumanReadableAiPattern.Replace(normalized, "$1");
+        }
+
+        if (normalized.Contains('=')
+            && (normalized.StartsWith(')') || ScannerAiEqualsPattern.IsMatch(normalized)))
+        {
+            if (normalized.StartsWith(')'))
+            {
+                normalized = normalized[1..];
+            }
+
+            normalized = ScannerAiEqualsPattern.Replace(normalized, "$1");
+            normalized = LeadingAiEqualsPattern.Replace(normalized, "$1");
+        }
+
+        return normalized;
+    }
 }

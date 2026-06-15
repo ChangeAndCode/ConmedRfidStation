@@ -57,7 +57,7 @@ public partial class ReadStationView : UserControl
 
     private async Task ApplyActiveOrderAsync(bool refreshStatus)
     {
-        var resolution = await _activeOrders.TryResolveAsync();
+        var resolution = await _activeOrders.TryResolveForVerificationAsync();
         if (resolution is null)
         {
             _activeOrder = null;
@@ -78,7 +78,6 @@ public partial class ReadStationView : UserControl
         ActiveOrderFolioTextBlock.Text = _activeOrder.Order.Folio;
         ActiveOrderProgressTextBlock.Text =
             $"Modo: {_activeOrder.Order.ReadingMode} | Cantidad objetivo: {_activeOrder.Order.Quantity}";
-        UpdateVerificationCounter();
         UpdateVerifyButton();
 
         if (_lockedPartOption is null)
@@ -91,6 +90,7 @@ public partial class ReadStationView : UserControl
         }
 
         await LoadActiveProgrammingRecordAsync();
+        UpdateActiveOrderLabel();
 
         if (refreshStatus)
         {
@@ -106,12 +106,24 @@ public partial class ReadStationView : UserControl
             }
             else if (_activeRecordOption is null)
             {
-                statusMessage = "No hay registros programados pendientes de verificar en la orden activa.";
+                statusMessage = "No hay registros programados pendientes de verificar en la última orden terminada.";
             }
 
             SetStatus(statusMessage, Brushes.Black);
         }
     }
+
+    private void UpdateActiveOrderLabel()
+    {
+        ActiveOrderLabelTextBlock.Text = HasPendingVerificationWork()
+            ? "Orden activa"
+            : "Última orden terminada";
+    }
+
+    private bool HasPendingVerificationWork() =>
+        _activeOrder is not null
+        && _activeRecordOption is not null
+        && _activeOrder.Progress.RemainingToVerify > 0;
 
     private async Task LoadActiveProgrammingRecordAsync()
     {
@@ -131,12 +143,16 @@ public partial class ReadStationView : UserControl
         if (next is null)
         {
             UpdateVerifyButton();
+            UpdateActiveOrderLabel();
+            UpdateVerificationCounter();
             return;
         }
 
         _activeRecordOption = ProgrammingRecordOption.From(next);
         ActiveRecordTextBlock.Text = $"Siguiente: {_activeRecordOption.Label}";
         UpdateVerifyButton();
+        UpdateActiveOrderLabel();
+        UpdateVerificationCounter();
     }
 
     private void ClearActiveOrderDisplay()
@@ -147,6 +163,7 @@ public partial class ReadStationView : UserControl
         ActiveRecordTextBlock.Text = "—";
         VerificationCounterTextBlock.Text = "0 / 0";
         VerificationRemainingTextBlock.Text = "Faltan 0 por verificar";
+        ActiveOrderLabelTextBlock.Text = "Orden activa";
         UpdateVerifyButton();
     }
 
@@ -164,9 +181,15 @@ public partial class ReadStationView : UserControl
         var remaining = _activeOrder.Progress.RemainingToVerify;
 
         VerificationCounterTextBlock.Text = $"{verified} / {total}";
-        VerificationRemainingTextBlock.Text = remaining <= 0
-            ? "Orden completada en verificacion"
-            : $"Faltan {remaining} por verificar";
+        if (!HasPendingVerificationWork())
+        {
+            VerificationRemainingTextBlock.Text = remaining <= 0
+                ? "Orden completada en verificacion"
+                : "Sin etiquetas pendientes de verificar";
+            return;
+        }
+
+        VerificationRemainingTextBlock.Text = $"Faltan {remaining} por verificar";
     }
 
     private void UpdateVerifyButton()

@@ -1,6 +1,8 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Threading;
 using ConMedRfid.Core.Gs1;
 using ConMedRfid.Core.Legacy;
 using ConMedRfid.Core.Rfid;
@@ -18,18 +20,35 @@ public partial class WriteStationView : UserControl
     private readonly ActiveServiceOrderService _activeOrders = AppServices.ActiveServiceOrders;
     private readonly CaptureReadService _capture = AppServices.CaptureReads;
     private readonly ProgrammingRecordRepository _records = AppServices.ProgrammingRecords;
+    private readonly ServiceOrderGs1CatalogService _gs1Catalog = AppServices.ServiceOrderGs1Catalog;
     private List<PartConfigOption> _partOptions = [];
     private ServiceOrderWithProgress? _activeOrder;
     private PartConfigOption? _lockedPartOption;
     private TagProgrammingSessionValues? _lastSession;
     private string? _lastRecordId;
     private string? _capturedRecordId;
+    private bool _gs1Validated;
+    private bool _awaitingGs1Scan;
+    private bool _gs1ScanSubmitInProgress;
+    private string? _doubleScanFirstBarcode;
+    private readonly DispatcherTimer _gs1ScanDebounceTimer;
 
     public WriteStationView()
     {
         InitializeComponent();
         _programming = AppServices.CreateProgrammingService(_rfid);
+        _gs1ScanDebounceTimer = new DispatcherTimer
+        {
+            Interval = TimeSpan.FromMilliseconds(200),
+        };
+        _gs1ScanDebounceTimer.Tick += Gs1ScanDebounceTimer_Tick;
         RefreshPorts();
+    }
+
+    private void Gs1ScanDebounceTimer_Tick(object? sender, EventArgs e)
+    {
+        _gs1ScanDebounceTimer.Stop();
+        TryProcessGs1ScanFromField();
     }
 
     private async void WriteStationView_Loaded(object sender, RoutedEventArgs e) =>
@@ -61,7 +80,7 @@ public partial class WriteStationView : UserControl
 
     private async Task ApplyActiveOrderAsync(bool refreshStatus)
     {
-        var resolution = await _activeOrders.TryResolveAsync();
+        var resolution = await _activeOrders.TryResolveForProgrammingAsync();
         if (resolution is null)
         {
             _activeOrder = null;
@@ -82,6 +101,8 @@ public partial class WriteStationView : UserControl
         ActiveOrderProgressTextBlock.Text =
             $"Modo: {_activeOrder.Order.ReadingMode} | Cantidad objetivo: {_activeOrder.Order.Quantity}";
         UpdateProgrammingCounter();
+        ResetGs1Validation();
+        UpdateGs1ControlsVisibility();
         UpdateActionButtons();
 
         if (_lockedPartOption is null)
@@ -125,6 +146,8 @@ public partial class WriteStationView : UserControl
         ProgrammingCounterTextBlock.Text = "0 / 0";
         ProgrammingRemainingTextBlock.Text = "Faltan 0 por grabar";
         ResetCaptureFields();
+        ResetGs1Validation();
+        UpdateGs1ControlsVisibility();
         UpdateActionButtons();
     }
 
@@ -153,7 +176,242 @@ public partial class WriteStationView : UserControl
             && _lockedPartOption is not null
             && _activeOrder.Progress.RemainingToProgram > 0;
 
-        WriteTagButton.IsEnabled = canProgram;
+        var requiresGs1 = _activeOrder?.Order.ReadingMode is not ServiceOrderReadingModes.Manual;
+        var gs1Ok = !requiresGs1 || _gs1Validated;
+
+        LeerCodigoButton.IsEnabled = canProgram && requiresGs1;
+        WriteTagButton.IsEnabled = canProgram && gs1Ok;
+    }
+
+    private void UpdateGs1ControlsVisibility()
+    {
+        var isManual = _activeOrder?.Order.ReadingMode == ServiceOrderReadingModes.Manual;
+        var scanVisibility = isManual ? Visibility.Collapsed : Visibility.Visible;
+        LeerCodigoButton.Visibility = scanVisibility;
+        Gs1ScanTextBox.Visibility = scanVisibility;
+        Gs1ScanCaptureTextBox.Visibility = scanVisibility;
+    }
+
+    private void ResetGs1Validation()
+    {
+        _gs1Validated = false;
+        _awaitingGs1Scan = false;
+        _gs1ScanSubmitInProgress = false;
+        _doubleScanFirstBarcode = null;
+        Gs1CorrectLabel.Visibility = Visibility.Collapsed;
+        Gs1PromptTextBlock.Visibility = Visibility.Collapsed;
+        Gs1ScanTextBox.Clear();
+        Gs1ScanCaptureTextBox.Clear();
+        _gs1ScanDebounceTimer.Stop();
+    }
+
+    private void LeerCodigo_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var order = RequireSelectedOrder();
+            if (order.ReadingMode == ServiceOrderReadingModes.Manual)
+            {
+                return;
+            }
+
+            ResetGs1Validation();
+            _awaitingGs1Scan = true;
+            Gs1PromptTextBlock.Text = order.ReadingMode == ServiceOrderReadingModes.DoubleScan
+                ? "Escanea el 1er codigo GS1"
+                : "Escanea el codigo GS1";
+            Gs1PromptTextBlock.Visibility = Visibility.Visible;
+            Gs1ScanTextBox.Clear();
+            Gs1ScanCaptureTextBox.Clear();
+            Gs1ScanCaptureTextBox.Focus();
+            UpdateActionButtons();
+        }
+        catch (Exception ex)
+        {
+            SetStatus(ex.Message, Brushes.DarkRed);
+        }
+    }
+
+    private void Gs1ScanCaptureTextBox_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Enter && _awaitingGs1Scan)
+        {
+            e.Handled = true;
+            _gs1ScanDebounceTimer.Stop();
+            TryProcessGs1ScanFromField();
+        }
+    }
+
+    private void Gs1ScanCaptureTextBox_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        if (!_awaitingGs1Scan || _gs1ScanSubmitInProgress)
+        {
+            return;
+        }
+
+        var text = Gs1ScanCaptureTextBox.Text;
+        Gs1ScanTextBox.Text = text;
+
+        if (text.Length == 0)
+        {
+            _gs1ScanDebounceTimer.Stop();
+            return;
+        }
+
+        if (text.EndsWith('\r') || text.EndsWith('\n'))
+        {
+            _gs1ScanDebounceTimer.Stop();
+            TryProcessGs1ScanFromField();
+            return;
+        }
+
+        _gs1ScanDebounceTimer.Stop();
+        _gs1ScanDebounceTimer.Start();
+    }
+
+    private async void TryProcessGs1ScanFromField()
+    {
+        if (!_awaitingGs1Scan || _gs1ScanSubmitInProgress)
+        {
+            return;
+        }
+
+        var rawScan = Gs1ScanCaptureTextBox.Text.Trim();
+        if (string.IsNullOrWhiteSpace(rawScan))
+        {
+            return;
+        }
+
+        _gs1ScanSubmitInProgress = true;
+        try
+        {
+            await ProcessGs1ScanAsync(rawScan);
+            Gs1ScanCaptureTextBox.Clear();
+        }
+        catch (Exception ex)
+        {
+            if (_activeOrder?.Order.ReadingMode == ServiceOrderReadingModes.DoubleScan
+                && _doubleScanFirstBarcode is not null)
+            {
+                Gs1PromptTextBlock.Text = "Escanea el 2do codigo GS1";
+            }
+            else
+            {
+                _doubleScanFirstBarcode = null;
+                if (_awaitingGs1Scan
+                    && _activeOrder?.Order.ReadingMode == ServiceOrderReadingModes.DoubleScan)
+                {
+                    Gs1PromptTextBlock.Text = "Escanea el 1er codigo GS1";
+                }
+            }
+
+            SetStatus(ex.Message, Brushes.DarkRed);
+        }
+        finally
+        {
+            _gs1ScanSubmitInProgress = false;
+        }
+    }
+
+    private async Task ProcessGs1ScanAsync(string rawScan)
+    {
+        var order = RequireSelectedOrder();
+
+        switch (order.ReadingMode)
+        {
+            case ServiceOrderReadingModes.SingleScan:
+            {
+                var resolution = await _gs1Catalog.ResolveSingleScanAsync(rawScan);
+                var parsed = Gs1Parser.ParseSingleScanReading(rawScan);
+                Gs1ScanTextBox.Text = parsed.RawScan;
+                ValidateResolutionAgainstOrder(order, resolution);
+                MarkGs1Validated(
+                    $"GS1 resuelto: {resolution.PartNumber} | GTIN {resolution.Gtin} | Lote {resolution.ExpectedLot} | Fecha {resolution.ExpectedManufactureDate}");
+                break;
+            }
+
+            case ServiceOrderReadingModes.DoubleScan:
+                if (_doubleScanFirstBarcode is null)
+                {
+                    var firstScan = Gs1Parser.ParseFirstScanBarcode(rawScan);
+                    if (!string.Equals(firstScan.Gtin, order.Gtin, StringComparison.Ordinal))
+                    {
+                        throw new InvalidOperationException(
+                            "El GTIN del 1er codigo no coincide con la orden de servicio");
+                    }
+
+                    _doubleScanFirstBarcode = firstScan.FirstBarcodeRaw;
+                    Gs1ScanTextBox.Text = firstScan.FirstBarcodeRaw;
+                    Gs1PromptTextBlock.Text = "Escanea el 2do codigo GS1";
+                    SetStatus("1er codigo GS1 correcto. Escanea el 2do codigo.", Brushes.Black);
+                    Gs1ScanCaptureTextBox.Clear();
+                    Gs1ScanTextBox.Clear();
+                    Gs1ScanCaptureTextBox.Focus();
+                }
+                else
+                {
+                    var resolution = await _gs1Catalog.ResolveDoubleScanAsync(
+                        _doubleScanFirstBarcode,
+                        rawScan);
+                    var parsedDouble = Gs1Parser.ParseDoubleScanReading(
+                        new DoubleScanValidationConfig(order.Gtin!, order.ExpectedLot!.Length),
+                        _doubleScanFirstBarcode,
+                        rawScan);
+                    Gs1ScanTextBox.Text = parsedDouble.SecondBarcodeRaw;
+                    ValidateResolutionAgainstOrder(order, resolution);
+                    MarkGs1Validated(
+                        $"GS1 resuelto: {resolution.PartNumber} | GTIN {resolution.Gtin} | Lote {resolution.ExpectedLot} | Fecha {resolution.ExpectedManufactureDate}");
+                }
+
+                break;
+
+            default:
+                throw new InvalidOperationException("El modo de la orden no requiere validacion GS1");
+        }
+    }
+
+    private static void ValidateResolutionAgainstOrder(
+        ServiceOrderDocument order,
+        Gs1OrderCatalogResolution resolution)
+    {
+        if (!string.IsNullOrWhiteSpace(order.PartNumber)
+            && !string.Equals(resolution.PartNumber, order.PartNumber, StringComparison.OrdinalIgnoreCase))
+        {
+            throw new InvalidOperationException("El numero de parte no coincide con la orden de servicio");
+        }
+
+        if (!string.IsNullOrWhiteSpace(order.Gtin)
+            && !string.Equals(resolution.Gtin, order.Gtin, StringComparison.Ordinal))
+        {
+            throw new InvalidOperationException("El GTIN escaneado no coincide con la orden de servicio");
+        }
+
+        if (!string.IsNullOrWhiteSpace(order.ExpectedLot)
+            && !string.Equals(resolution.ExpectedLot, order.ExpectedLot, StringComparison.Ordinal))
+        {
+            throw new InvalidOperationException("El lote escaneado no coincide con la orden de servicio");
+        }
+
+        if (!string.IsNullOrWhiteSpace(order.ExpectedManufactureDate)
+            && !string.Equals(
+                resolution.ExpectedManufactureDate,
+                order.ExpectedManufactureDate,
+                StringComparison.Ordinal))
+        {
+            throw new InvalidOperationException("La fecha escaneada no coincide con la orden de servicio");
+        }
+    }
+
+    private void MarkGs1Validated(string? statusMessage = null)
+    {
+        _gs1Validated = true;
+        _awaitingGs1Scan = false;
+        _doubleScanFirstBarcode = null;
+        _gs1ScanDebounceTimer.Stop();
+        Gs1PromptTextBlock.Visibility = Visibility.Collapsed;
+        Gs1CorrectLabel.Visibility = Visibility.Visible;
+        UpdateActionButtons();
+        SetStatus(statusMessage ?? "Codigo GS1 validado correctamente.", Brushes.DarkGreen);
     }
 
     private PartConfigOption? ResolvePartOption(string? partNumber)
@@ -297,6 +555,8 @@ public partial class WriteStationView : UserControl
                 DateCodeTextBox.Clear();
             }
 
+            ResetGs1Validation();
+            UpdateGs1ControlsVisibility();
             await ReloadDataAsync(refreshStatus: false);
             UpdateProgrammingCounter();
             UpdateActionButtons();
@@ -317,61 +577,68 @@ public partial class WriteStationView : UserControl
                 throw new InvalidOperationException("Primero ejecuta Write Tag para tener valores de referencia.");
             }
 
-            EnsurePortSelected();
             SetStatus("READING...", Brushes.DarkGoldenrod);
-
-            var snapshot = _rfid.ReadTagSnapshot();
-            TagIdTextBox.Text = snapshot.TagId;
-
-            var verification = _programming.VerifyWriteStation(_lastSession, snapshot.PayloadHex);
-
-            if (verification.IsSuccess)
-            {
-                var successMessage = verification.Message;
-
-                if (!string.IsNullOrWhiteSpace(_lastRecordId))
-                {
-                    var decoded = LegacyTagCodec.DecodePayload(snapshot.PayloadHex, _lastSession.LifeMultiplier);
-                    await _records.MarkVerifiedAsync(
-                        _lastRecordId,
-                        new ProgrammingVerificationDocument
-                        {
-                            TagId = snapshot.TagId,
-                            RfidPayloadText = snapshot.PayloadHex,
-                            RfidPayload = new ProgrammingVerificationRfidPayloadDocument
-                            {
-                                PartNumber = decoded.PartNumber,
-                                RawPartNumber = decoded.PartNumberRaw,
-                                Lot = decoded.Lot,
-                                ManufactureDate = decoded.DateCode,
-                                TagId = snapshot.TagId,
-                            },
-                        });
-
-                    var record = await _records.FindByIdAsync(_lastRecordId);
-                    if (!string.IsNullOrWhiteSpace(record?.ServiceOrderId))
-                    {
-                        await _serviceOrders.CloseIfVerificationCompletedAsync(record.ServiceOrderId);
-                        await VerificationReportWorkflow.TryOfferReportAfterVerificationAsync(
-                            Window.GetWindow(this),
-                            record.ServiceOrderId);
-                    }
-
-                    _capturedRecordId = null;
-                    await ReloadDataAsync(refreshStatus: false);
-                }
-
-                SetStatus(successMessage, Brushes.DarkGreen);
-            }
-            else
-            {
-                SetStatus(verification.Message, Brushes.DarkRed);
-            }
+            var successMessage = await VerifyLastWrittenTagAsync();
+            await ReloadDataAsync(refreshStatus: false);
+            SetStatus(successMessage, Brushes.DarkGreen);
         }
         catch (Exception ex)
         {
             SetStatus(ex.Message, Brushes.DarkRed);
         }
+    }
+
+    private async Task<string> VerifyLastWrittenTagAsync()
+    {
+        if (_lastSession is null)
+        {
+            throw new InvalidOperationException("Primero ejecuta Write Tag para tener valores de referencia.");
+        }
+
+        if (string.IsNullOrWhiteSpace(_lastRecordId))
+        {
+            throw new InvalidOperationException("No hay un registro reciente para verificar.");
+        }
+
+        EnsurePortSelected();
+
+        var snapshot = _rfid.ReadTagSnapshot();
+        TagIdTextBox.Text = snapshot.TagId;
+
+        var verification = _programming.VerifyWriteStation(_lastSession, snapshot.PayloadHex);
+        if (!verification.IsSuccess)
+        {
+            throw new InvalidOperationException(verification.Message);
+        }
+
+        var decoded = LegacyTagCodec.DecodePayload(snapshot.PayloadHex, _lastSession.LifeMultiplier);
+        await _records.MarkVerifiedAsync(
+            _lastRecordId,
+            new ProgrammingVerificationDocument
+            {
+                TagId = snapshot.TagId,
+                RfidPayloadText = snapshot.PayloadHex,
+                RfidPayload = new ProgrammingVerificationRfidPayloadDocument
+                {
+                    PartNumber = decoded.PartNumber,
+                    RawPartNumber = decoded.PartNumberRaw,
+                    Lot = decoded.Lot,
+                    ManufactureDate = decoded.DateCode,
+                    TagId = snapshot.TagId,
+                },
+            });
+
+        var record = await _records.FindByIdAsync(_lastRecordId);
+        if (!string.IsNullOrWhiteSpace(record?.ServiceOrderId))
+        {
+            await _serviceOrders.CloseIfVerificationCompletedAsync(record.ServiceOrderId);
+            await VerificationReportWorkflow.TryOfferReportAfterVerificationAsync(
+                Window.GetWindow(this),
+                record.ServiceOrderId);
+        }
+
+        _capturedRecordId = null;
+        return verification.Message;
     }
 
     private void ValidateWriteInputs(ServiceOrderDocument order)

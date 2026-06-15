@@ -36,7 +36,19 @@ public partial class ServiceOrdersView : UserControl
     private async void ServiceOrdersView_Loaded(object sender, RoutedEventArgs e)
     {
         ApplyRoleAccess();
+        UpdateCreateOrderButtonState();
         await ReloadAsync();
+    }
+
+    private void CreateQuantityTextBox_TextChanged(object sender, TextChangedEventArgs e) =>
+        UpdateCreateOrderButtonState();
+
+    private void UpdateCreateOrderButtonState()
+    {
+        var quantityText = CreateQuantityTextBox.Text.Trim();
+        CreateOrderButton.IsEnabled = !string.IsNullOrWhiteSpace(quantityText)
+            && int.TryParse(quantityText, NumberStyles.Integer, CultureInfo.InvariantCulture, out var quantity)
+            && quantity > 0;
     }
 
     private void ApplyRoleAccess()
@@ -143,7 +155,17 @@ public partial class ServiceOrdersView : UserControl
                 throw new InvalidOperationException("Selecciona un modo de lectura");
             }
 
-            if (!int.TryParse(CreateQuantityTextBox.Text.Trim(), out var quantity) || quantity <= 0)
+            if (string.IsNullOrWhiteSpace(CreateQuantityTextBox.Text))
+            {
+                throw new InvalidOperationException("Debe especificar la cantidad");
+            }
+
+            if (!int.TryParse(
+                    CreateQuantityTextBox.Text.Trim(),
+                    NumberStyles.Integer,
+                    CultureInfo.InvariantCulture,
+                    out var quantity)
+                || quantity <= 0)
             {
                 throw new InvalidOperationException("La cantidad debe ser un entero positivo");
             }
@@ -169,6 +191,7 @@ public partial class ServiceOrdersView : UserControl
             CreateGs1ScanTextBox.Clear();
             CreateGs1SecondScanTextBox.Clear();
             _createCatalogResolution = null;
+            UpdateCreateOrderButtonState();
             await ReloadAsync();
         }
         catch (Exception ex)

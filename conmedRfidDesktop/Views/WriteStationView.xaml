@@ -144,6 +144,47 @@
                         Margin="0,0,0,20"
                         Click="RefreshPorts_Click"/>
 
+                <Button x:Name="LeerCodigoButton"
+                        Content="Leer codigo"
+                        Height="56"
+                        Margin="0,0,0,8"
+                        FontSize="16"
+                        FontWeight="SemiBold"
+                        Click="LeerCodigo_Click"/>
+                <TextBox x:Name="Gs1ScanTextBox"
+                         Margin="0,0,0,8"
+                         MinHeight="32"
+                         IsReadOnly="True"
+                         IsTabStop="False"
+                         Focusable="False"
+                         TextWrapping="Wrap"/>
+                <TextBox x:Name="Gs1ScanCaptureTextBox"
+                         Height="1"
+                         Width="1"
+                         Margin="0"
+                         Opacity="0"
+                         AcceptsReturn="False"
+                         KeyDown="Gs1ScanCaptureTextBox_KeyDown"
+                         TextChanged="Gs1ScanCaptureTextBox_TextChanged"/>
+                <TextBlock x:Name="Gs1PromptTextBlock"
+                           Margin="0,0,0,8"
+                           TextWrapping="Wrap"
+                           Foreground="#FF555555"
+                           Visibility="Collapsed"/>
+                <Border x:Name="Gs1CorrectLabel"
+                        Padding="10,8"
+                        Margin="0,0,0,12"
+                        CornerRadius="4"
+                        Background="#FFE6F4EA"
+                        BorderBrush="#FF81C995"
+                        BorderThickness="1"
+                        Visibility="Collapsed">
+                    <TextBlock Text="codigo correcto"
+                               HorizontalAlignment="Center"
+                               FontWeight="SemiBold"
+                               Foreground="#FF1E7E34"/>
+                </Border>
+
                 <Button x:Name="WriteTagButton"
                         Content="Write Tag"
                         Height="72"
@@ -156,6 +197,7 @@
                         Height="72"
                         FontSize="18"
                         FontWeight="SemiBold"
+                        Visibility="Collapsed"
                         Click="ReadVerify_Click"/>
             </StackPanel>
         </Grid>
