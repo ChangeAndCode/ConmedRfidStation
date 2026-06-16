@@ -177,23 +177,9 @@ public static class Gs1Parser
                 continue;
             }
 
-            var ai3 = normalizedRaw.Substring(cursor, Math.Min(3, normalizedRaw.Length - cursor));
-
-            if (ai3 == "241")
+            if (TrySkipIgnorableGs1Element(normalizedRaw, cursor, out var skippedCursor))
             {
-                var valueStart = cursor + 3;
-                var separatorIndex = normalizedRaw.IndexOf(GroupSeparator, valueStart);
-                var value = separatorIndex == -1
-                    ? normalizedRaw[valueStart..]
-                    : normalizedRaw[valueStart..separatorIndex];
-
-                if (string.IsNullOrEmpty(value))
-                {
-                    throw new InvalidOperationException("El codigo GS1 no contiene un identificador valido en AI 241");
-                }
-
-                fields = fields with { Ai241 = value };
-                cursor = separatorIndex == -1 ? normalizedRaw.Length : separatorIndex + 1;
+                cursor = skippedCursor;
                 continue;
             }
 
@@ -250,10 +236,16 @@ public static class Gs1Parser
 
                 fields = fields with { Ai10 = value };
                 cursor = resolvedLot.NextCursor;
+
+                if (options.ExpectedLotLength is int)
+                {
+                    break;
+                }
+
                 continue;
             }
 
-            throw new InvalidOperationException($"AI GS1 no soportado: {ai}");
+            cursor = normalizedRaw.Length;
         }
 
         return new ParsedGs1Barcode(raw, normalizedRaw, fields);
@@ -281,14 +273,63 @@ public static class Gs1Parser
             return (value, lotEnd);
         }
 
-        var nextAi241Index = normalizedRaw.IndexOf("241", valueStart + 1, StringComparison.Ordinal);
+        var remainder = normalizedRaw[valueStart..];
+        var lot = TrimTrailingIgnorableSuffix(remainder);
 
-        if (nextAi241Index != -1)
+        return (lot, valueStart + lot.Length);
+    }
+
+    private static bool TrySkipIgnorableGs1Element(string normalizedRaw, int cursor, out int nextCursor)
+    {
+        nextCursor = cursor;
+
+        if (cursor >= normalizedRaw.Length)
         {
-            return (normalizedRaw[valueStart..nextAi241Index], nextAi241Index);
+            return false;
         }
 
-        return (normalizedRaw[valueStart..], normalizedRaw.Length);
+        if (cursor + 3 <= normalizedRaw.Length)
+        {
+            var ai3 = normalizedRaw.Substring(cursor, 3);
+
+            if (ai3 is "240" or "241" or "242" or "243" or "244")
+            {
+                nextCursor = SkipVariableLengthValue(normalizedRaw, cursor + 3);
+                return true;
+            }
+        }
+
+        if (cursor + 2 <= normalizedRaw.Length
+            && normalizedRaw.Substring(cursor, 2) == "20"
+            && cursor + 4 <= normalizedRaw.Length)
+        {
+            nextCursor = cursor + 4;
+            return true;
+        }
+
+        return false;
+    }
+
+    private static int SkipVariableLengthValue(string normalizedRaw, int valueStart)
+    {
+        var separatorIndex = normalizedRaw.IndexOf(GroupSeparator, valueStart);
+
+        return separatorIndex == -1 ? normalizedRaw.Length : separatorIndex + 1;
+    }
+
+    private static string TrimTrailingIgnorableSuffix(string value)
+    {
+        var trimmed = value;
+
+        while (trimmed.Length >= 4
+            && trimmed[^4..^2] == "20"
+            && char.IsDigit(trimmed[^2])
+            && char.IsDigit(trimmed[^1]))
+        {
+            trimmed = trimmed[..^4];
+        }
+
+        return trimmed;
     }
 
     private static string NormalizeScanValue(string raw)

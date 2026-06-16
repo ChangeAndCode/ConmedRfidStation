@@ -360,7 +360,7 @@ public partial class WriteStationView : UserControl
                     Gs1ScanTextBox.Text = parsedDouble.SecondBarcodeRaw;
                     ValidateResolutionAgainstOrder(order, resolution);
                     MarkGs1Validated(
-                        $"GS1 resuelto: {resolution.PartNumber} | GTIN {resolution.Gtin} | Lote {resolution.ExpectedLot} | Fecha {resolution.ExpectedManufactureDate}");
+                        BuildDoubleScanValidatedStatus(resolution));
                 }
 
                 break;
@@ -375,6 +375,7 @@ public partial class WriteStationView : UserControl
         Gs1OrderCatalogResolution resolution)
     {
         if (!string.IsNullOrWhiteSpace(order.PartNumber)
+            && !string.IsNullOrWhiteSpace(resolution.PartNumber)
             && !string.Equals(resolution.PartNumber, order.PartNumber, StringComparison.OrdinalIgnoreCase))
         {
             throw new InvalidOperationException("El numero de parte no coincide con la orden de servicio");
@@ -400,6 +401,15 @@ public partial class WriteStationView : UserControl
         {
             throw new InvalidOperationException("La fecha escaneada no coincide con la orden de servicio");
         }
+    }
+
+    private static string BuildDoubleScanValidatedStatus(Gs1OrderCatalogResolution resolution)
+    {
+        var partSegment = string.IsNullOrWhiteSpace(resolution.PartNumber)
+            ? string.Empty
+            : $"{resolution.PartNumber} | ";
+
+        return $"GS1 resuelto: {partSegment}GTIN {resolution.Gtin} | Lote {resolution.ExpectedLot} | Fecha {resolution.ExpectedManufactureDate}";
     }
 
     private void MarkGs1Validated(string? statusMessage = null)

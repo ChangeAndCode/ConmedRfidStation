@@ -108,6 +108,43 @@ public sealed class Gs1ParserTests
     }
 
     [Fact]
+    public void ParseDoubleScanReading_IgnoresTrailingVariantAi20()
+    {
+        var result = Gs1Parser.ParseDoubleScanReading(
+            new DoubleScanValidationConfig("10884524001425", 9),
+            "0110884524001425",
+            "11210524102021052442001");
+
+        Assert.Equal("10884524001425", result.Gtin);
+        Assert.Equal("202105244", result.Lot);
+        Assert.Equal("210524", result.ManufactureDate);
+    }
+
+    [Fact]
+    public void ParseDoubleScanReading_IgnoresTrailingAi241()
+    {
+        var result = Gs1Parser.ParseDoubleScanReading(
+            new DoubleScanValidationConfig("00851136001566", 9),
+            "0100851136001566",
+            "1124010110LOT123456241CUSTOM");
+
+        Assert.Equal("LOT123456", result.Lot);
+        Assert.Equal("240101", result.ManufactureDate);
+    }
+
+    [Fact]
+    public void ParseDoubleScanVerificationReading_IgnoresTrailingVariantAi20()
+    {
+        var result = Gs1Parser.ParseDoubleScanVerificationReading(
+            "0110884524001425",
+            "(11)210524(10)202105244(20)01");
+
+        Assert.Equal("10884524001425", result.Gtin);
+        Assert.Equal("202105244", result.Lot);
+        Assert.Equal("210524", result.ManufactureDate);
+    }
+
+    [Fact]
     public void ParseSingleScanReading_RejectsUnsupportedAi()
     {
         Assert.Throws<InvalidOperationException>(() =>

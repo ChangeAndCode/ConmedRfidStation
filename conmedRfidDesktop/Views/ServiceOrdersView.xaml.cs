@@ -85,6 +85,7 @@ public partial class ServiceOrdersView : UserControl
             _createCatalogResolution = null;
             CreateGs1ScanTextBox.Clear();
             CreateGs1SecondScanTextBox.Clear();
+            CreatePartCombo.SelectedItem = null;
             await UpdateCreateCatalogAsync();
         }
     }
@@ -134,9 +135,7 @@ public partial class ServiceOrdersView : UserControl
             };
 
             await ApplyGs1ResolutionAsync(resolution);
-            SetStatus(
-                $"Catalogo resuelto: {resolution.PartNumber} ({resolution.ReadingMode})",
-                Brushes.DarkGreen);
+            SetStatus(BuildResolveSuccessMessage(resolution), Brushes.DarkGreen);
         }
         catch (Exception ex)
         {
@@ -170,9 +169,7 @@ public partial class ServiceOrdersView : UserControl
                 throw new InvalidOperationException("La cantidad debe ser un entero positivo");
             }
 
-            var partNumber = CreatePartCombo.SelectedItem is PartConfigDocument part
-                ? part.PartNumber
-                : _createCatalogResolution?.PartNumber;
+            var partNumber = RequireCreatePartNumber(mode);
 
             var input = new CreateServiceOrderInput(
                 mode,
@@ -190,6 +187,7 @@ public partial class ServiceOrdersView : UserControl
             CreateNotesTextBox.Clear();
             CreateGs1ScanTextBox.Clear();
             CreateGs1SecondScanTextBox.Clear();
+            CreatePartCombo.SelectedItem = null;
             _createCatalogResolution = null;
             UpdateCreateOrderButtonState();
             await ReloadAsync();
@@ -371,8 +369,8 @@ public partial class ServiceOrdersView : UserControl
             Grid.SetColumnSpan(CreateGs1ScanTextBox, 3);
         }
 
-        CreatePartLabel.Visibility = isDouble ? Visibility.Collapsed : Visibility.Visible;
-        CreatePartCombo.Visibility = isDouble ? Visibility.Collapsed : Visibility.Visible;
+        CreatePartLabel.Visibility = Visibility.Visible;
+        CreatePartCombo.Visibility = Visibility.Visible;
         CreateGtinLabel.Visibility = Visibility.Visible;
         CreateGtinCombo.Visibility = Visibility.Visible;
         CreateProgramLabel.Visibility = Visibility.Visible;
@@ -380,7 +378,19 @@ public partial class ServiceOrdersView : UserControl
 
         CreateGtinCombo.ItemsSource = await _catalog.ListActiveGtinsAsync();
         CreateProgramCombo.ItemsSource = await _catalog.ListActiveRfidProgramsAsync();
-        if (!isDouble)
+        if (isDouble)
+        {
+            if (!string.IsNullOrWhiteSpace(_createCatalogResolution?.Gtin))
+            {
+                await PopulateDoubleScanPartChoicesAsync(_createCatalogResolution.Gtin, resolutionPartNumber: null);
+            }
+            else
+            {
+                CreatePartCombo.ItemsSource = Array.Empty<PartConfigDocument>();
+                CreatePartCombo.SelectedItem = null;
+            }
+        }
+        else
         {
             CreatePartCombo.ItemsSource = await _partConfigs.ListActiveByReadingModeAsync(mode);
         }
@@ -399,6 +409,11 @@ public partial class ServiceOrdersView : UserControl
                 CreatePartCombo.SelectedItem = parts.FirstOrDefault(part =>
                     string.Equals(part.PartNumber, resolution.PartNumber, StringComparison.OrdinalIgnoreCase));
             }
+        }
+        else if (resolution.ReadingMode == ServiceOrderReadingModes.DoubleScan
+            && !string.IsNullOrWhiteSpace(resolution.Gtin))
+        {
+            await PopulateDoubleScanPartChoicesAsync(resolution.Gtin, resolution.PartNumber);
         }
 
         if (!string.IsNullOrWhiteSpace(resolution.Gtin)
@@ -423,6 +438,58 @@ public partial class ServiceOrdersView : UserControl
         {
             OrdersGrid.SelectedItem = row;
         }
+    }
+
+    private async Task PopulateDoubleScanPartChoicesAsync(string gtin, string? resolutionPartNumber)
+    {
+        var parts = await _partConfigs.ListActiveDoubleScanByGtinAsync(gtin);
+        CreatePartCombo.ItemsSource = parts;
+
+        if (parts.Count == 0)
+        {
+            CreatePartCombo.SelectedItem = null;
+            return;
+        }
+
+        if (!string.IsNullOrWhiteSpace(resolutionPartNumber))
+        {
+            CreatePartCombo.SelectedItem = parts.FirstOrDefault(part =>
+                string.Equals(part.PartNumber, resolutionPartNumber, StringComparison.OrdinalIgnoreCase));
+            return;
+        }
+
+        CreatePartCombo.SelectedItem = parts.Count == 1 ? parts[0] : null;
+    }
+
+    private string RequireCreatePartNumber(string mode)
+    {
+        if (CreatePartCombo.SelectedItem is PartConfigDocument selectedPart)
+        {
+            return selectedPart.PartNumber;
+        }
+
+        if (mode == ServiceOrderReadingModes.DoubleScan)
+        {
+            throw new InvalidOperationException("Selecciona el numero de parte para la orden de doble lectura");
+        }
+
+        return _createCatalogResolution?.PartNumber
+            ?? throw new InvalidOperationException("Selecciona el numero de parte para la orden");
+    }
+
+    private static string BuildResolveSuccessMessage(Gs1OrderCatalogResolution resolution)
+    {
+        if (!string.IsNullOrWhiteSpace(resolution.PartNumber))
+        {
+            return $"Catalogo resuelto: {resolution.PartNumber} ({resolution.ReadingMode})";
+        }
+
+        if (resolution.ReadingMode == ServiceOrderReadingModes.DoubleScan)
+        {
+            return $"Catalogo resuelto: GTIN {resolution.Gtin} | RFID {resolution.RfidProgram}. Selecciona Part y crea la orden.";
+        }
+
+        return $"Catalogo resuelto: GTIN {resolution.Gtin} | RFID {resolution.RfidProgram} ({resolution.ReadingMode})";
     }
 
     private string RequireSecondGs1Scan()

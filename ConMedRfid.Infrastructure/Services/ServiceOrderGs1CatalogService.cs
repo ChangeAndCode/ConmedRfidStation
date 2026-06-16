@@ -5,7 +5,7 @@ namespace ConMedRfid.Infrastructure.Services;
 
 public sealed record Gs1OrderCatalogResolution(
     string ReadingMode,
-    string PartNumber,
+    string? PartNumber,
     string? Gtin,
     string? RfidProgram,
     string? PartConfigId = null,
@@ -66,10 +66,10 @@ public sealed class ServiceOrderGs1CatalogService
                 "No hay un numero de parte de doble lectura activo para el GTIN escaneado");
         }
 
-        if (configs.Count > 1)
+        if (configs.Count > 1 && !AreGs1EquivalentDoubleScanConfigs(configs))
         {
             throw new InvalidOperationException(
-                "Hay mas de un numero de parte de doble lectura para el GTIN; selecciona manualmente en catalogo");
+                "Hay mas de un numero de parte de doble lectura para el GTIN con configuracion GS1 distinta; revisa el catalogo");
         }
 
         var config = configs[0];
@@ -78,15 +78,31 @@ public sealed class ServiceOrderGs1CatalogService
             new DoubleScanValidationConfig(resolved.ExpectedGtin, resolved.ExpectedLotLength),
             firstScan.FirstBarcodeRaw,
             secondBarcodeRaw.Trim());
+        var hasUniquePart = configs.Count == 1;
 
         return new Gs1OrderCatalogResolution(
             ServiceOrderReadingModes.DoubleScan,
-            resolved.PartNumber,
+            hasUniquePart ? resolved.PartNumber : null,
             resolved.ExpectedGtin,
             resolved.RfidProgram,
-            resolved.PartConfigId,
+            hasUniquePart ? resolved.PartConfigId : null,
             ExpectedLot: parsedDouble.Lot,
             ExpectedManufactureDate: parsedDouble.ManufactureDate);
+    }
+
+    private static bool AreGs1EquivalentDoubleScanConfigs(IReadOnlyList<PartConfigDocument> configs)
+    {
+        if (configs.Count <= 1)
+        {
+            return true;
+        }
+
+        var reference = configs[0];
+
+        return configs.All(config =>
+            string.Equals(config.ExpectedGtin, reference.ExpectedGtin, StringComparison.Ordinal)
+            && string.Equals(config.RfidProgram, reference.RfidProgram, StringComparison.OrdinalIgnoreCase)
+            && config.ExpectedLotLength == reference.ExpectedLotLength);
     }
 
     public async Task<Gs1OrderCatalogResolution> ResolveManualAsync(

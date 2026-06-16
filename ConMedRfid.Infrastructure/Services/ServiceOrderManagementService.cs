@@ -275,8 +275,10 @@ public sealed class ServiceOrderManagementService
             throw new InvalidOperationException("El modo de lectura no es valido");
         }
 
+        {
         var normalizedGtin = gtin?.Trim();
         var normalizedProgram = rfidProgram?.Trim().ToUpperInvariant();
+        var normalizedPart = partNumber?.Trim().ToUpperInvariant();
 
         if (string.IsNullOrWhiteSpace(normalizedGtin))
         {
@@ -286,6 +288,11 @@ public sealed class ServiceOrderManagementService
         if (string.IsNullOrWhiteSpace(normalizedProgram))
         {
             throw new InvalidOperationException("El RFID program es obligatorio para una orden de doble codigo");
+        }
+
+        if (string.IsNullOrWhiteSpace(normalizedPart))
+        {
+            throw new InvalidOperationException("El numero de parte es obligatorio para una orden de doble lectura");
         }
 
         if (await _catalog.FindActiveGtinAsync(normalizedGtin, cancellationToken) is null)
@@ -298,11 +305,38 @@ public sealed class ServiceOrderManagementService
             throw new InvalidOperationException("El RFID program seleccionado no existe o no esta activo");
         }
 
+        var partConfig = await _partConfigs.FindActiveByPartNumberAndModeAsync(
+            normalizedPart,
+            ServiceOrderReadingModes.DoubleScan,
+            cancellationToken)
+            ?? throw new InvalidOperationException(
+                "El numero de parte no existe o no esta activo para doble lectura");
+
+        if (string.IsNullOrWhiteSpace(partConfig.ExpectedGtin))
+        {
+            throw new InvalidOperationException(
+                "El numero de parte de doble lectura no tiene GTIN esperado configurado");
+        }
+
+        if (!string.Equals(partConfig.ExpectedGtin, normalizedGtin, StringComparison.Ordinal))
+        {
+            throw new InvalidOperationException(
+                "El numero de parte seleccionado no corresponde al GTIN de la orden");
+        }
+
+        if (!string.IsNullOrWhiteSpace(partConfig.RfidProgram)
+            && !string.Equals(partConfig.RfidProgram, normalizedProgram, StringComparison.OrdinalIgnoreCase))
+        {
+            throw new InvalidOperationException(
+                "El numero de parte seleccionado no corresponde al RFID program de la orden");
+        }
+
         return new ResolvedServiceOrderCatalog(
             ServiceOrderReadingModes.DoubleScan,
-            null,
+            normalizedPart,
             normalizedGtin,
             normalizedProgram);
+        }
     }
 
     public Task<bool> HasPendingChangeRequestAsync(
