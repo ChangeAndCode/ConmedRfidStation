@@ -288,7 +288,7 @@ public partial class VerificationReportsView : UserControl
             Shift: FilterShiftCombo.SelectedValue as string);
     }
 
-    private async Task UpdateActionButtonsAsync()
+    private Task UpdateActionButtonsAsync()
     {
         var actions = _selectedReport is null
             ? null
@@ -299,23 +299,16 @@ public partial class VerificationReportsView : UserControl
         MarkInterruptedButton.IsEnabled = actions?.CanMarkPrintInterrupted == true;
         ReprintButton.IsEnabled = actions?.CanReprint == true;
 
-        if (actions?.CanMarkPrintInterrupted == true)
-        {
-            try
-            {
-                InterruptionCombo.ItemsSource = await _reports.ListPrintInterruptionsAsync();
-                InterruptionPickerPanel.Visibility = Visibility.Visible;
-            }
-            catch (Exception ex)
-            {
-                InterruptionPickerPanel.Visibility = Visibility.Collapsed;
-                SetStatus(ex.Message, Brushes.DarkRed);
-            }
+        InterruptionPickerPanel.Visibility = actions?.CanMarkPrintInterrupted == true
+            ? Visibility.Visible
+            : Visibility.Collapsed;
 
-            return;
+        if (actions?.CanMarkPrintInterrupted != true)
+        {
+            InterruptionReasonTextBox.Clear();
         }
 
-        InterruptionPickerPanel.Visibility = Visibility.Collapsed;
+        return Task.CompletedTask;
     }
 
     private void Print_Click(object sender, RoutedEventArgs e)
@@ -360,17 +353,19 @@ public partial class VerificationReportsView : UserControl
 
         try
         {
-            if (InterruptionCombo.SelectedItem is not PrintInterruptionDocument interruption)
+            var reason = InterruptionReasonTextBox.Text.Trim();
+            if (string.IsNullOrWhiteSpace(reason))
             {
-                throw new InvalidOperationException("Selecciona un motivo de interrupcion");
+                throw new InvalidOperationException("Captura el motivo de interrupcion");
             }
 
             await _reports.MarkPrintInterruptedAsync(new UpdateVerificationReportStatusInput(
                 _selectedReport.Id,
-                PrintInterruptionId: interruption.Id,
+                Notes: reason,
                 Actor: AppSession.CurrentActor,
                 Source: VerificationReportActionSources.AuthenticatedDashboard));
 
+            InterruptionReasonTextBox.Clear();
             await ReloadAsync();
             SetStatus("Reporte marcado como impresion interrumpida.", Brushes.DarkGreen);
         }

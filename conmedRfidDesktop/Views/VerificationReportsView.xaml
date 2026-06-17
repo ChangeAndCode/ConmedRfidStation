@@ -207,9 +207,9 @@
                             Visibility="Collapsed"
                             Margin="0,0,0,10">
                     <TextBlock Text="Motivo de interrupcion:" Margin="0,0,0,4"/>
-                    <ComboBox x:Name="InterruptionCombo"
-                              DisplayMemberPath="Title"
-                              MinWidth="280"/>
+                    <TextBox x:Name="InterruptionReasonTextBox"
+                             MinWidth="280"
+                             MaxLength="160"/>
                 </StackPanel>
 
                 <WrapPanel>
