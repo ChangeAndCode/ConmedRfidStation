@@ -86,6 +86,8 @@ public partial class ServiceOrdersView : UserControl
             CreateGs1ScanTextBox.Clear();
             CreateGs1SecondScanTextBox.Clear();
             CreatePartCombo.SelectedItem = null;
+            CreateManualDateTextBox.Clear();
+            CreateManualLotTextBox.Clear();
             await UpdateCreateCatalogAsync();
         }
     }
@@ -170,6 +172,7 @@ public partial class ServiceOrdersView : UserControl
             }
 
             var partNumber = RequireCreatePartNumber(mode);
+            var (expectedLot, expectedManufactureDate) = ResolveCreateCaptureFields(mode);
 
             var input = new CreateServiceOrderInput(
                 mode,
@@ -178,8 +181,8 @@ public partial class ServiceOrdersView : UserControl
                 CreateGtinCombo.SelectedItem is GtinDocument gtin ? gtin.Value : null,
                 CreateProgramCombo.SelectedItem is RfidProgramDocument program ? program.Value : null,
                 CreateNotesTextBox.Text,
-                _createCatalogResolution?.ExpectedLot,
-                _createCatalogResolution?.ExpectedManufactureDate);
+                expectedLot,
+                expectedManufactureDate);
 
             var created = await _orders.CreateAsync(input, AppSession.CurrentActor);
             SetStatus($"Orden creada: {created.Folio}", Brushes.DarkGreen);
@@ -188,6 +191,8 @@ public partial class ServiceOrdersView : UserControl
             CreateGs1ScanTextBox.Clear();
             CreateGs1SecondScanTextBox.Clear();
             CreatePartCombo.SelectedItem = null;
+            CreateManualDateTextBox.Clear();
+            CreateManualLotTextBox.Clear();
             _createCatalogResolution = null;
             UpdateCreateOrderButtonState();
             await ReloadAsync();
@@ -356,6 +361,12 @@ public partial class ServiceOrdersView : UserControl
         }
 
         var isDouble = mode == ServiceOrderReadingModes.DoubleScan;
+        var isManual = mode == ServiceOrderReadingModes.Manual;
+        var manualFieldVisibility = isManual ? Visibility.Visible : Visibility.Collapsed;
+        CreateManualDateLabel.Visibility = manualFieldVisibility;
+        CreateManualDateTextBox.Visibility = manualFieldVisibility;
+        CreateManualLotLabel.Visibility = manualFieldVisibility;
+        CreateManualLotTextBox.Visibility = manualFieldVisibility;
         CreateGs1SecondLabel.Visibility = isDouble ? Visibility.Visible : Visibility.Collapsed;
         CreateGs1SecondScanTextBox.Visibility = isDouble ? Visibility.Visible : Visibility.Collapsed;
         Grid.SetRow(ResolveGs1Button, isDouble ? 2 : 1);
@@ -490,6 +501,54 @@ public partial class ServiceOrdersView : UserControl
         }
 
         return $"Catalogo resuelto: GTIN {resolution.Gtin} | RFID {resolution.RfidProgram} ({resolution.ReadingMode})";
+    }
+
+    private (string? ExpectedLot, string? ExpectedManufactureDate) ResolveCreateCaptureFields(string mode)
+    {
+        if (mode != ServiceOrderReadingModes.Manual)
+        {
+            return (_createCatalogResolution?.ExpectedLot, _createCatalogResolution?.ExpectedManufactureDate);
+        }
+
+        return (RequireManualLot(), RequireManualDate());
+    }
+
+    private string RequireManualLot()
+    {
+        var lot = CreateManualLotTextBox.Text.Trim();
+        if (string.IsNullOrWhiteSpace(lot))
+        {
+            throw new InvalidOperationException("Captura el lote para la orden manual");
+        }
+
+        if (!lot.All(char.IsDigit))
+        {
+            throw new InvalidOperationException("El lote manual debe contener solo numeros");
+        }
+
+        if (lot.Length != 9)
+        {
+            throw new InvalidOperationException("El lote manual debe tener exactamente 9 digitos");
+        }
+
+        return lot;
+    }
+
+    private string RequireManualDate()
+    {
+        var dateCode = CreateManualDateTextBox.Text.Trim();
+        if (string.IsNullOrWhiteSpace(dateCode))
+        {
+            throw new InvalidOperationException("Captura la fecha para la orden manual");
+        }
+
+        if (dateCode.Length != 6 || !dateCode.All(char.IsDigit))
+        {
+            throw new InvalidOperationException(
+                "La fecha manual debe ser 6 digitos en formato YYMMDD (ej. 220901 para 01-sep-2022)");
+        }
+
+        return dateCode;
     }
 
     private string RequireSecondGs1Scan()

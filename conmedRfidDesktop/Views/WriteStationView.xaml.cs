@@ -449,6 +449,7 @@ public partial class WriteStationView : UserControl
     private void ApplyOrderCaptureFields(ServiceOrderDocument order)
     {
         var lockCapture = ShouldLockCaptureFields(order);
+        LotTextBox.MaxLength = order.ReadingMode == ServiceOrderReadingModes.Manual ? 9 : 0;
 
         if (lockCapture)
         {
@@ -466,7 +467,9 @@ public partial class WriteStationView : UserControl
     }
 
     private static bool ShouldLockCaptureFields(ServiceOrderDocument order) =>
-        order.ReadingMode is ServiceOrderReadingModes.SingleScan or ServiceOrderReadingModes.DoubleScan
+        order.ReadingMode is ServiceOrderReadingModes.Manual
+            or ServiceOrderReadingModes.SingleScan
+            or ServiceOrderReadingModes.DoubleScan
         && !string.IsNullOrWhiteSpace(order.ExpectedLot)
         && !string.IsNullOrWhiteSpace(order.ExpectedManufactureDate);
 
@@ -474,6 +477,7 @@ public partial class WriteStationView : UserControl
     {
         LotTextBox.Clear();
         DateCodeTextBox.Clear();
+        LotTextBox.MaxLength = 0;
         LotTextBox.IsReadOnly = false;
         DateCodeTextBox.IsReadOnly = false;
     }
@@ -515,7 +519,9 @@ public partial class WriteStationView : UserControl
             EnsureProgrammingCapacity();
             var serviceOrder = RequireSelectedOrder();
             ValidateWriteInputs(serviceOrder);
-            _capturedRecordId = await RegisterCaptureForWriteAsync(serviceOrder, AppSession.Current?.Username);
+            _capturedRecordId = await ResolveCapturedRecordForWriteAsync(
+                serviceOrder,
+                AppSession.Current?.Username);
             EnsurePortSelected();
             SetStatus("WRITING...", Brushes.DarkGoldenrod);
 
@@ -681,11 +687,62 @@ public partial class WriteStationView : UserControl
             }
         }
 
-        if (order.ReadingMode == ServiceOrderReadingModes.Manual
-            && !LotTextBox.Text.Trim().All(char.IsDigit))
+        if (order.ReadingMode == ServiceOrderReadingModes.Manual)
         {
-            throw new InvalidOperationException("Lot Number must only contain numbers.");
+            var lot = LotTextBox.Text.Trim();
+            if (!lot.All(char.IsDigit))
+            {
+                throw new InvalidOperationException("Lot Number must only contain numbers.");
+            }
+
+            if (lot.Length != 9)
+            {
+                throw new InvalidOperationException("El lote manual debe tener exactamente 9 digitos");
+            }
+
+            var dateCode = DateCodeTextBox.Text.Trim();
+
+            if (!string.IsNullOrWhiteSpace(order.ExpectedLot)
+                && !string.Equals(order.ExpectedLot, lot, StringComparison.Ordinal))
+            {
+                throw new InvalidOperationException("El lote no coincide con la orden de servicio");
+            }
+
+            if (!string.IsNullOrWhiteSpace(order.ExpectedManufactureDate)
+                && !string.Equals(order.ExpectedManufactureDate, dateCode, StringComparison.Ordinal))
+            {
+                throw new InvalidOperationException("La fecha no coincide con la orden de servicio");
+            }
         }
+    }
+
+    private async Task<string> ResolveCapturedRecordForWriteAsync(
+        ServiceOrderDocument order,
+        string? createdBy)
+    {
+        if (!string.IsNullOrWhiteSpace(_capturedRecordId))
+        {
+            var inSession = await _records.FindByIdAsync(_capturedRecordId);
+            if (inSession is not null
+                && inSession.Status == ProgrammingRecordStatuses.Captured
+                && string.Equals(inSession.ServiceOrderId, order.Id, StringComparison.Ordinal))
+            {
+                await ApplyCapturedRecordFieldsAsync(_capturedRecordId);
+                return _capturedRecordId;
+            }
+
+            _capturedRecordId = null;
+        }
+
+        var pendingCapture = await _records.FindLatestCapturedForServiceOrderAsync(order.Id);
+        if (pendingCapture is not null)
+        {
+            _capturedRecordId = pendingCapture.Id;
+            await ApplyCapturedRecordFieldsAsync(pendingCapture.Id);
+            return pendingCapture.Id;
+        }
+
+        return await RegisterCaptureForWriteAsync(order, createdBy);
     }
 
     private async Task<string> RegisterCaptureForWriteAsync(

@@ -205,6 +205,16 @@ public sealed class ProgrammingRecordRepository
         return document;
     }
 
+    public async Task<ProgrammingRecordDocument?> FindLatestCapturedForServiceOrderAsync(
+        string serviceOrderId,
+        CancellationToken cancellationToken = default) =>
+        await _context.ProgrammingRecords
+            .Find(record =>
+                record.ServiceOrderId == serviceOrderId &&
+                record.Status == ProgrammingRecordStatuses.Captured)
+            .SortByDescending(record => record.CreatedAt)
+            .FirstOrDefaultAsync(cancellationToken);
+
     public async Task<List<ProgrammingRecordDocument>> ListProgrammedByServiceOrderAsync(
         string serviceOrderId,
         CancellationToken cancellationToken = default) =>
