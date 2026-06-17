@@ -4,17 +4,17 @@
 winexe
 C#
 .cs
-c:\Conmed\conmedRfidDesktop\conmedRfidDesktop\obj\Debug\net10.0-windows\
+C:\Conmed\conmedRfidDesktop\conmedRfidDesktop\obj\Debug\net10.0-windows\
 conmedRfidDesktop
 none
 false
 TRACE;DEBUG;NET;NET10_0;NETCOREAPP;WINDOWS;WINDOWS7_0;NET5_0_OR_GREATER;NET6_0_OR_GREATER;NET7_0_OR_GREATER;NET8_0_OR_GREATER;NET9_0_OR_GREATER;NET10_0_OR_GREATER;NETCOREAPP3_0_OR_GREATER;NETCOREAPP3_1_OR_GREATER;WINDOWS7_0_OR_GREATER
-c:\Conmed\conmedRfidDesktop\conmedRfidDesktop\App.xaml
-13-1355518619
+C:\Conmed\conmedRfidDesktop\conmedRfidDesktop\App.xaml
+14-1960386054
 
-21-132103877
-223-590602758
-Controls\ConMedLogo.xaml;HomeWindow.xaml;LoginWindow.xaml;MainWindow.xaml;StationWindow.xaml;Views\CatalogAdminView.xaml;Views\DailyOperationReportPrintWindow.xaml;Views\ReadStationView.xaml;Views\ServiceOrdersView.xaml;Views\UsersView.xaml;Views\VerificationReportPrintWindow.xaml;Views\VerificationReportsView.xaml;Views\WriteStationView.xaml;
+22-1128250893
+2231332503822
+Controls\ConMedLogo.xaml;HomeWindow.xaml;LoginWindow.xaml;MainWindow.xaml;StationWindow.xaml;VerifyStationServerDialog.xaml;Views\CatalogAdminView.xaml;Views\DailyOperationReportPrintWindow.xaml;Views\ReadStationView.xaml;Views\ServiceOrdersView.xaml;Views\UsersView.xaml;Views\VerificationReportPrintWindow.xaml;Views\VerificationReportsView.xaml;Views\WriteStationView.xaml;
 
 False
 

@@ -3,7 +3,9 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using ConMedRfid.Core.Legacy;
 using ConMedRfid.Core.Rfid;
+using ConMedRfid.Infrastructure.Configuration;
 using ConMedRfid.Infrastructure.Documents;
+using ConMedRfid.Infrastructure.Persistence;
 using ConMedRfid.Infrastructure.Services;
 
 namespace conmedRfidDesktop.Views;
@@ -20,6 +22,7 @@ public partial class ReadStationView : UserControl
     private ServiceOrderWithProgress? _activeOrder;
     private PartConfigOption? _lockedPartOption;
     private ProgrammingRecordOption? _activeRecordOption;
+    private bool _databaseAvailable;
 
     public ReadStationView()
     {
@@ -35,6 +38,11 @@ public partial class ReadStationView : UserControl
     {
         try
         {
+            await MongoDbConnectionProbe.EnsureAvailableAsync(
+                AppServices.MongoSettings.ConnectionString,
+                AppServices.MongoSettings.DatabaseName);
+            _databaseAvailable = true;
+
             _partOptions = await _partCatalog.LoadLegacyOptionsAsync();
 
             if (_partOptions.Count == 0)
@@ -50,8 +58,9 @@ public partial class ReadStationView : UserControl
         }
         catch (Exception ex)
         {
+            _databaseAvailable = false;
             ClearActiveOrderDisplay();
-            SetStatus($"No se pudo cargar MongoDB: {ex.Message}", Brushes.DarkRed);
+            SetStatus(ex.Message, Brushes.DarkRed);
         }
     }
 
@@ -194,12 +203,11 @@ public partial class ReadStationView : UserControl
 
     private void UpdateVerifyButton()
     {
-        var canVerify = _activeOrder is not null
+        VerifyTagButton.IsEnabled = _databaseAvailable
+            && _activeOrder is not null
             && _lockedPartOption is not null
             && _activeRecordOption is not null
             && _activeOrder.Progress.RemainingToVerify > 0;
-
-        VerifyTagButton.IsEnabled = canVerify;
     }
 
     private PartConfigOption? ResolvePartOption(string? partNumber)

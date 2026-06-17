@@ -1,5 +1,6 @@
 using System.Windows;
 using conmedRfidDesktop.Views;
+using ConMedRfid.Infrastructure.Configuration;
 
 namespace conmedRfidDesktop;
 
@@ -30,7 +31,35 @@ public partial class StationWindow : Window
         Title = "Estación de verificación";
         HeaderTextBlock.Text = "Verificación RFID";
         ProgrammingSessionPanel.Visibility = Visibility.Collapsed;
+        VerifyServerPanel.Visibility = Visibility.Visible;
+        RefreshVerifyServerSummary();
         StationContentHost.Content = new ReadStationView();
+    }
+
+    private void RefreshVerifyServerSummary()
+    {
+        var settings = VerifyStationSettingsStore.Load();
+        if (string.IsNullOrWhiteSpace(settings.WriteStationHost))
+        {
+            VerifyServerSummaryTextBlock.Text = "Servidor: local (configurar IP escritura)";
+            return;
+        }
+
+        var port = settings.MongoPort > 0 ? settings.MongoPort : MongoDbSettings.DefaultMongoPort;
+        VerifyServerSummaryTextBlock.Text = $"Servidor: {settings.WriteStationHost}:{port}";
+    }
+
+    private void ConfigureServer_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new VerifyStationServerDialog
+        {
+            Owner = this,
+        };
+
+        if (dialog.ShowDialog() == true)
+        {
+            RefreshVerifyServerSummary();
+        }
     }
 
     private void RefreshProgrammingSessionUi()

@@ -1,0 +1,4 @@
+C:\Conmed\conmedRfidDesktop\installer\staging\app\ProductionSeedTool.pdb
+C:\Conmed\conmedRfidDesktop\installer\staging\app\ConMedRfid.Infrastructure.pdb
+C:\Conmed\conmedRfidDesktop\installer\staging\app\ConMedRfid.Core.pdb
+C:\Conmed\conmedRfidDesktop\installer\staging\app\ProductionSeedTool.exe

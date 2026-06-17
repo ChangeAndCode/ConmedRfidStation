@@ -83,3 +83,5 @@ C:\Conmed\conmedRfidDesktop\conmedRfidDesktop\obj\Debug\net10.0-windows\Controls
 C:\Conmed\conmedRfidDesktop\conmedRfidDesktop\obj\Debug\net10.0-windows\Controls\ConMedLogo.g.cs
 C:\Conmed\conmedRfidDesktop\conmedRfidDesktop\obj\Debug\net10.0-windows\Views\DailyOperationReportPrintWindow.baml
 C:\Conmed\conmedRfidDesktop\conmedRfidDesktop\obj\Debug\net10.0-windows\Views\DailyOperationReportPrintWindow.g.cs
+C:\Conmed\conmedRfidDesktop\conmedRfidDesktop\obj\Debug\net10.0-windows\VerifyStationServerDialog.baml
+C:\Conmed\conmedRfidDesktop\conmedRfidDesktop\obj\Debug\net10.0-windows\VerifyStationServerDialog.g.cs

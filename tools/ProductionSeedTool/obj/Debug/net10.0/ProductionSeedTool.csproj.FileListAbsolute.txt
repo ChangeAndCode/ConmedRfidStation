@@ -1,0 +1,6 @@
+C:\Conmed\conmedRfidDesktop\tools\ProductionSeedTool\obj\Debug\net10.0\ProductionSeedTool.csproj.AssemblyReference.cache
+C:\Conmed\conmedRfidDesktop\tools\ProductionSeedTool\obj\Debug\net10.0\ProductionSeedTool.GeneratedMSBuildEditorConfig.editorconfig
+C:\Conmed\conmedRfidDesktop\tools\ProductionSeedTool\obj\Debug\net10.0\ProductionSeedTool.AssemblyInfoInputs.cache
+C:\Conmed\conmedRfidDesktop\tools\ProductionSeedTool\obj\Debug\net10.0\ProductionSeedTool.AssemblyInfo.cs
+C:\Conmed\conmedRfidDesktop\tools\ProductionSeedTool\obj\Debug\net10.0\ProductionSeedTool.csproj.CoreCompileInputs.cache
+C:\Conmed\conmedRfidDesktop\tools\ProductionSeedTool\obj\Debug\net10.0\ProductionSeedTool.sourcelink.json
