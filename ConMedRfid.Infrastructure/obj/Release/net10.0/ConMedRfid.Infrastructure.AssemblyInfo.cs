@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("ConMedRfid.Infrastructure")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Release")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+26cb6f1d454b8c43b84c7746a58ba64aac53939d")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+aa595fa1e2caac3ccf70cc62461595f59681f43d")]
 [assembly: System.Reflection.AssemblyProductAttribute("ConMedRfid.Infrastructure")]
 [assembly: System.Reflection.AssemblyTitleAttribute("ConMedRfid.Infrastructure")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

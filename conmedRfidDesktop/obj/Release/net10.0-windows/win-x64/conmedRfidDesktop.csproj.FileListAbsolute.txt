@@ -462,3 +462,5 @@ C:\Conmed\conmedRfidDesktop\conmedRfidDesktop\obj\Release\net10.0-windows\win-x6
 C:\Conmed\conmedRfidDesktop\conmedRfidDesktop\obj\Release\net10.0-windows\win-x64\conmedRfidDesktop.pdb
 C:\Conmed\conmedRfidDesktop\conmedRfidDesktop\obj\Release\net10.0-windows\win-x64\conmedRfidDesktop.genruntimeconfig.cache
 C:\Conmed\conmedRfidDesktop\conmedRfidDesktop\obj\Release\net10.0-windows\win-x64\ref\conmedRfidDesktop.dll
+C:\Conmed\conmedRfidDesktop\conmedRfidDesktop\obj\Release\net10.0-windows\win-x64\Views\OrderLabelHistoryView.baml
+C:\Conmed\conmedRfidDesktop\conmedRfidDesktop\obj\Release\net10.0-windows\win-x64\Views\OrderLabelHistoryView.g.cs

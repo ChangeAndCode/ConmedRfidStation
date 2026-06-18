@@ -1987,16 +1987,16 @@
     ]
   },
   "packageFolders": {
-    "C:\\Users\\rober\\AppData\\Local\\Temp\\cursor-sandbox-cache\\ff76c3a8bbf77069af68795d8080b636\\nuget": {}
+    "C:\\Users\\rober\\AppData\\Local\\Temp\\cursor-sandbox-cache\\cc0295f66e2fe1a8eb233e917139097f\\nuget": {}
   },
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Conmed\\conmedRfidDesktop\\tools\\ProductionSeedTool\\ProductionSeedTool.csproj",
+      "projectUniqueName": "c:\\Conmed\\conmedRfidDesktop\\tools\\ProductionSeedTool\\ProductionSeedTool.csproj",
       "projectName": "ProductionSeedTool",
-      "projectPath": "C:\\Conmed\\conmedRfidDesktop\\tools\\ProductionSeedTool\\ProductionSeedTool.csproj",
-      "packagesPath": "C:\\Users\\rober\\AppData\\Local\\Temp\\cursor-sandbox-cache\\ff76c3a8bbf77069af68795d8080b636\\nuget",
-      "outputPath": "C:\\Conmed\\conmedRfidDesktop\\tools\\ProductionSeedTool\\obj\\",
+      "projectPath": "c:\\Conmed\\conmedRfidDesktop\\tools\\ProductionSeedTool\\ProductionSeedTool.csproj",
+      "packagesPath": "C:\\Users\\rober\\AppData\\Local\\Temp\\cursor-sandbox-cache\\cc0295f66e2fe1a8eb233e917139097f\\nuget",
+      "outputPath": "c:\\Conmed\\conmedRfidDesktop\\tools\\ProductionSeedTool\\obj\\",
       "projectStyle": "PackageReference",
       "configFilePaths": [
         "C:\\Users\\rober\\AppData\\Roaming\\NuGet\\NuGet.Config",
@@ -2014,8 +2014,8 @@
           "framework": "net10.0",
           "targetAlias": "net10.0",
           "projectReferences": {
-            "C:\\Conmed\\conmedRfidDesktop\\ConMedRfid.Infrastructure\\ConMedRfid.Infrastructure.csproj": {
-              "projectPath": "C:\\Conmed\\conmedRfidDesktop\\ConMedRfid.Infrastructure\\ConMedRfid.Infrastructure.csproj"
+            "c:\\Conmed\\conmedRfidDesktop\\ConMedRfid.Infrastructure\\ConMedRfid.Infrastructure.csproj": {
+              "projectPath": "c:\\Conmed\\conmedRfidDesktop\\ConMedRfid.Infrastructure\\ConMedRfid.Infrastructure.csproj"
             }
           }
         }

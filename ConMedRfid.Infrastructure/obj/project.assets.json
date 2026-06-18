@@ -1969,7 +1969,7 @@
     ]
   },
   "packageFolders": {
-    "C:\\Users\\rober\\.nuget\\packages\\": {}
+    "C:\\Users\\rober\\AppData\\Local\\Temp\\cursor-sandbox-cache\\cc0295f66e2fe1a8eb233e917139097f\\nuget": {}
   },
   "project": {
     "version": "1.0.0",
@@ -1977,7 +1977,7 @@
       "projectUniqueName": "c:\\Conmed\\conmedRfidDesktop\\ConMedRfid.Infrastructure\\ConMedRfid.Infrastructure.csproj",
       "projectName": "ConMedRfid.Infrastructure",
       "projectPath": "c:\\Conmed\\conmedRfidDesktop\\ConMedRfid.Infrastructure\\ConMedRfid.Infrastructure.csproj",
-      "packagesPath": "C:\\Users\\rober\\.nuget\\packages\\",
+      "packagesPath": "C:\\Users\\rober\\AppData\\Local\\Temp\\cursor-sandbox-cache\\cc0295f66e2fe1a8eb233e917139097f\\nuget",
       "outputPath": "c:\\Conmed\\conmedRfidDesktop\\ConMedRfid.Infrastructure\\obj\\",
       "projectStyle": "PackageReference",
       "configFilePaths": [
