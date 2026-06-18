@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Conmed\\conmedRfidDesktop\\conmedRfidDesktop\\conmedRfidDesktop.csproj": {}
+    "c:\\Conmed\\conmedRfidDesktop\\conmedRfidDesktop\\conmedRfidDesktop.csproj": {}
   },
   "projects": {
-    "C:\\Conmed\\conmedRfidDesktop\\ConMedRfid.Core\\ConMedRfid.Core.csproj": {
+    "c:\\Conmed\\conmedRfidDesktop\\ConMedRfid.Core\\ConMedRfid.Core.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Conmed\\conmedRfidDesktop\\ConMedRfid.Core\\ConMedRfid.Core.csproj",
+        "projectUniqueName": "c:\\Conmed\\conmedRfidDesktop\\ConMedRfid.Core\\ConMedRfid.Core.csproj",
         "projectName": "ConMedRfid.Core",
-        "projectPath": "C:\\Conmed\\conmedRfidDesktop\\ConMedRfid.Core\\ConMedRfid.Core.csproj",
-        "packagesPath": "C:\\Users\\rober\\AppData\\Local\\Temp\\cursor-sandbox-cache\\ff76c3a8bbf77069af68795d8080b636\\nuget",
-        "outputPath": "C:\\Conmed\\conmedRfidDesktop\\ConMedRfid.Core\\obj\\",
+        "projectPath": "c:\\Conmed\\conmedRfidDesktop\\ConMedRfid.Core\\ConMedRfid.Core.csproj",
+        "packagesPath": "C:\\Users\\rober\\.nuget\\packages\\",
+        "outputPath": "c:\\Conmed\\conmedRfidDesktop\\ConMedRfid.Core\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
           "C:\\Users\\rober\\AppData\\Roaming\\NuGet\\NuGet.Config",
@@ -64,20 +64,6 @@
           ],
           "assetTargetFallback": true,
           "warn": true,
-          "downloadDependencies": [
-            {
-              "name": "Microsoft.AspNetCore.App.Runtime.win-x64",
-              "version": "[10.0.9, 10.0.9]"
-            },
-            {
-              "name": "Microsoft.NETCore.App.Runtime.win-x64",
-              "version": "[10.0.9, 10.0.9]"
-            },
-            {
-              "name": "Microsoft.WindowsDesktop.App.Runtime.win-x64",
-              "version": "[10.0.9, 10.0.9]"
-            }
-          ],
           "frameworkReferences": {
             "Microsoft.NETCore.App": {
               "privateAssets": "all"
@@ -359,21 +345,16 @@
             "System.Xml.XPath.XDocument": "(,5.0.32767]"
           }
         }
-      },
-      "runtimes": {
-        "win-x64": {
-          "#import": []
-        }
       }
     },
-    "C:\\Conmed\\conmedRfidDesktop\\ConMedRfid.Infrastructure\\ConMedRfid.Infrastructure.csproj": {
+    "c:\\Conmed\\conmedRfidDesktop\\ConMedRfid.Infrastructure\\ConMedRfid.Infrastructure.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Conmed\\conmedRfidDesktop\\ConMedRfid.Infrastructure\\ConMedRfid.Infrastructure.csproj",
+        "projectUniqueName": "c:\\Conmed\\conmedRfidDesktop\\ConMedRfid.Infrastructure\\ConMedRfid.Infrastructure.csproj",
         "projectName": "ConMedRfid.Infrastructure",
-        "projectPath": "C:\\Conmed\\conmedRfidDesktop\\ConMedRfid.Infrastructure\\ConMedRfid.Infrastructure.csproj",
-        "packagesPath": "C:\\Users\\rober\\AppData\\Local\\Temp\\cursor-sandbox-cache\\ff76c3a8bbf77069af68795d8080b636\\nuget",
-        "outputPath": "C:\\Conmed\\conmedRfidDesktop\\ConMedRfid.Infrastructure\\obj\\",
+        "projectPath": "c:\\Conmed\\conmedRfidDesktop\\ConMedRfid.Infrastructure\\ConMedRfid.Infrastructure.csproj",
+        "packagesPath": "C:\\Users\\rober\\.nuget\\packages\\",
+        "outputPath": "c:\\Conmed\\conmedRfidDesktop\\ConMedRfid.Infrastructure\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
           "C:\\Users\\rober\\AppData\\Roaming\\NuGet\\NuGet.Config",
@@ -391,8 +372,8 @@
             "framework": "net10.0",
             "targetAlias": "net10.0",
             "projectReferences": {
-              "C:\\Conmed\\conmedRfidDesktop\\ConMedRfid.Core\\ConMedRfid.Core.csproj": {
-                "projectPath": "C:\\Conmed\\conmedRfidDesktop\\ConMedRfid.Core\\ConMedRfid.Core.csproj"
+              "c:\\Conmed\\conmedRfidDesktop\\ConMedRfid.Core\\ConMedRfid.Core.csproj": {
+                "projectPath": "c:\\Conmed\\conmedRfidDesktop\\ConMedRfid.Core\\ConMedRfid.Core.csproj"
               }
             }
           }
@@ -430,20 +411,6 @@
           ],
           "assetTargetFallback": true,
           "warn": true,
-          "downloadDependencies": [
-            {
-              "name": "Microsoft.AspNetCore.App.Runtime.win-x64",
-              "version": "[10.0.9, 10.0.9]"
-            },
-            {
-              "name": "Microsoft.NETCore.App.Runtime.win-x64",
-              "version": "[10.0.9, 10.0.9]"
-            },
-            {
-              "name": "Microsoft.WindowsDesktop.App.Runtime.win-x64",
-              "version": "[10.0.9, 10.0.9]"
-            }
-          ],
           "frameworkReferences": {
             "Microsoft.NETCore.App": {
               "privateAssets": "all"
@@ -725,21 +692,16 @@
             "System.Xml.XPath.XDocument": "(,5.0.32767]"
           }
         }
-      },
-      "runtimes": {
-        "win-x64": {
-          "#import": []
-        }
       }
     },
-    "C:\\Conmed\\conmedRfidDesktop\\conmedRfidDesktop\\conmedRfidDesktop.csproj": {
+    "c:\\Conmed\\conmedRfidDesktop\\conmedRfidDesktop\\conmedRfidDesktop.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Conmed\\conmedRfidDesktop\\conmedRfidDesktop\\conmedRfidDesktop.csproj",
+        "projectUniqueName": "c:\\Conmed\\conmedRfidDesktop\\conmedRfidDesktop\\conmedRfidDesktop.csproj",
         "projectName": "conmedRfidDesktop",
-        "projectPath": "C:\\Conmed\\conmedRfidDesktop\\conmedRfidDesktop\\conmedRfidDesktop.csproj",
-        "packagesPath": "C:\\Users\\rober\\AppData\\Local\\Temp\\cursor-sandbox-cache\\ff76c3a8bbf77069af68795d8080b636\\nuget",
-        "outputPath": "C:\\Conmed\\conmedRfidDesktop\\conmedRfidDesktop\\obj\\",
+        "projectPath": "c:\\Conmed\\conmedRfidDesktop\\conmedRfidDesktop\\conmedRfidDesktop.csproj",
+        "packagesPath": "C:\\Users\\rober\\.nuget\\packages\\",
+        "outputPath": "c:\\Conmed\\conmedRfidDesktop\\conmedRfidDesktop\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
           "C:\\Users\\rober\\AppData\\Roaming\\NuGet\\NuGet.Config",
@@ -757,11 +719,11 @@
             "framework": "net10.0-windows7.0",
             "targetAlias": "net10.0-windows",
             "projectReferences": {
-              "C:\\Conmed\\conmedRfidDesktop\\ConMedRfid.Core\\ConMedRfid.Core.csproj": {
-                "projectPath": "C:\\Conmed\\conmedRfidDesktop\\ConMedRfid.Core\\ConMedRfid.Core.csproj"
+              "c:\\Conmed\\conmedRfidDesktop\\ConMedRfid.Core\\ConMedRfid.Core.csproj": {
+                "projectPath": "c:\\Conmed\\conmedRfidDesktop\\ConMedRfid.Core\\ConMedRfid.Core.csproj"
               },
-              "C:\\Conmed\\conmedRfidDesktop\\ConMedRfid.Infrastructure\\ConMedRfid.Infrastructure.csproj": {
-                "projectPath": "C:\\Conmed\\conmedRfidDesktop\\ConMedRfid.Infrastructure\\ConMedRfid.Infrastructure.csproj"
+              "c:\\Conmed\\conmedRfidDesktop\\ConMedRfid.Infrastructure\\ConMedRfid.Infrastructure.csproj": {
+                "projectPath": "c:\\Conmed\\conmedRfidDesktop\\ConMedRfid.Infrastructure\\ConMedRfid.Infrastructure.csproj"
               }
             }
           }
@@ -799,20 +761,6 @@
           ],
           "assetTargetFallback": true,
           "warn": true,
-          "downloadDependencies": [
-            {
-              "name": "Microsoft.AspNetCore.App.Runtime.win-x64",
-              "version": "[10.0.9, 10.0.9]"
-            },
-            {
-              "name": "Microsoft.NETCore.App.Runtime.win-x64",
-              "version": "[10.0.9, 10.0.9]"
-            },
-            {
-              "name": "Microsoft.WindowsDesktop.App.Runtime.win-x64",
-              "version": "[10.0.9, 10.0.9]"
-            }
-          ],
           "frameworkReferences": {
             "Microsoft.NETCore.App": {
               "privateAssets": "all"
@@ -1112,11 +1060,6 @@
             "System.Xml.XPath": "(,4.3.32767]",
             "System.Xml.XPath.XDocument": "(,5.0.32767]"
           }
-        }
-      },
-      "runtimes": {
-        "win-x64": {
-          "#import": []
         }
       }
     }

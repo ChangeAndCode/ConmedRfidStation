@@ -23,6 +23,7 @@ public static class VerificationReportHistoryEventTypes
 public sealed class VerificationReportRowDocument
 {
     public string ProgrammingRecordId { get; set; } = string.Empty;
+    public string LabelSerial { get; set; } = string.Empty;
     public DateTime ProgrammedAt { get; set; }
     public DateTime VerifiedAt { get; set; }
 }

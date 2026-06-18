@@ -171,6 +171,34 @@
                                  Margin="0,0,0,8"
                                  Visibility="Collapsed"/>
 
+                        <TextBlock x:Name="CreateResolvedDateLabel"
+                                   Grid.Row="5" Grid.Column="0"
+                                   Text="Fecha:"
+                                   VerticalAlignment="Center"
+                                   Margin="0,0,8,8"
+                                   Visibility="Collapsed"/>
+                        <TextBox x:Name="CreateResolvedDateTextBox"
+                                 Grid.Row="5" Grid.Column="1"
+                                 IsReadOnly="True"
+                                 IsTabStop="False"
+                                 Background="#FFF4F4F5"
+                                 Margin="0,0,0,8"
+                                 Visibility="Collapsed"/>
+
+                        <TextBlock x:Name="CreateResolvedLotLabel"
+                                   Grid.Row="5" Grid.Column="3"
+                                   Text="Lote:"
+                                   VerticalAlignment="Center"
+                                   Margin="0,0,8,8"
+                                   Visibility="Collapsed"/>
+                        <TextBox x:Name="CreateResolvedLotTextBox"
+                                 Grid.Row="5" Grid.Column="4"
+                                 IsReadOnly="True"
+                                 IsTabStop="False"
+                                 Background="#FFF4F4F5"
+                                 Margin="0,0,0,8"
+                                 Visibility="Collapsed"/>
+
                         <TextBlock Grid.Row="6" Grid.Column="0" Text="Notas:" VerticalAlignment="Center" Margin="0,0,8,0"/>
                         <TextBox x:Name="CreateNotesTextBox"
                                   Grid.Row="6" Grid.Column="1"
@@ -217,6 +245,24 @@
                                 Padding="12,6"
                                 Margin="0,0,8,0"
                                 Click="SaveOrder_Click"/>
+                        <Button x:Name="PauseOrderButton"
+                                Content="Pausar"
+                                Padding="12,6"
+                                Margin="0,0,8,0"
+                                IsEnabled="False"
+                                Click="PauseOrder_Click"/>
+                        <Button x:Name="ResumeOrderButton"
+                                Content="Reanudar"
+                                Padding="12,6"
+                                Margin="0,0,8,0"
+                                IsEnabled="False"
+                                Click="ResumeOrder_Click"/>
+                        <Button x:Name="CancelOrderButton"
+                                Content="Cancelar orden"
+                                Padding="12,6"
+                                Margin="0,0,8,0"
+                                IsEnabled="False"
+                                Click="CancelOrder_Click"/>
                         <Button Content="Falta producto"
                                 Padding="12,6"
                                 Margin="0,0,8,0"

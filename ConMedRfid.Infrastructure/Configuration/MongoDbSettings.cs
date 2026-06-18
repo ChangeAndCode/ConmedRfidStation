@@ -6,7 +6,7 @@ public sealed class MongoDbSettings
     public const string DefaultConnectionString = "mongodb://127.0.0.1:27017";
     public const string DefaultDatabaseName = "conmed-rfid";
 
-    public string ConnectionString { get; init; } = ResolveConnectionString();
+    public string ConnectionString => ResolveConnectionString();
 
     public string DatabaseName { get; init; } =
         Environment.GetEnvironmentVariable("CONMED_MONGODB_DB_NAME")

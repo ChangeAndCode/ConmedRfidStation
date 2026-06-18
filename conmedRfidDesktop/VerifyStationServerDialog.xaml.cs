@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.Windows;
 using ConMedRfid.Infrastructure.Configuration;
 using ConMedRfid.Infrastructure.Persistence;
@@ -56,35 +55,16 @@ public partial class VerifyStationServerDialog : Window
             MongoPort = port,
         });
 
-        var restart = MessageBox.Show(
+        AppServices.RefreshMongoConnection();
+
+        MessageBox.Show(
             this,
-            "La configuracion se guardo. Debes reiniciar la aplicacion para conectar al servidor.",
+            $"Configuracion guardada. Conectando a {host}:{port}.",
             "Servidor de datos",
-            MessageBoxButton.OKCancel,
+            MessageBoxButton.OK,
             MessageBoxImage.Information);
 
-        if (restart != MessageBoxResult.OK)
-        {
-            DialogResult = true;
-            Close();
-            return;
-        }
-
-        var exePath = Environment.ProcessPath;
-        if (string.IsNullOrWhiteSpace(exePath))
-        {
-            MessageBox.Show(
-                this,
-                "No se pudo reiniciar automaticamente. Cierra y abre la aplicacion manualmente.",
-                "Servidor de datos",
-                MessageBoxButton.OK,
-                MessageBoxImage.Warning);
-            DialogResult = true;
-            Close();
-            return;
-        }
-
-        Process.Start(new ProcessStartInfo(exePath) { UseShellExecute = true });
-        Application.Current.Shutdown();
+        DialogResult = true;
+        Close();
     }
 }

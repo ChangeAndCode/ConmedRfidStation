@@ -1,4 +1,5 @@
 using ConMedRfid.Core.Catalog;
+using ConMedRfid.Core.Legacy;
 using ConMedRfid.Infrastructure.Documents;
 using ConMedRfid.Infrastructure.Persistence;
 using MongoDB.Bson;
@@ -521,15 +522,39 @@ public sealed class VerificationReportService
                 ?? throw new InvalidOperationException(
                     "No se puede generar el reporte porque faltan fechas de programacion o verificacion");
 
+            var labelSerial = ResolveLabelSerial(record);
+            if (string.IsNullOrWhiteSpace(labelSerial))
+            {
+                throw new InvalidOperationException(
+                    "No se puede generar el reporte porque falta el serial de etiqueta en un registro verificado");
+            }
+
             rows.Add(new VerificationReportRowDocument
             {
                 ProgrammingRecordId = record.Id,
+                LabelSerial = labelSerial,
                 ProgrammedAt = programmedAt,
                 VerifiedAt = verifiedAt,
             });
         }
 
         return rows;
+    }
+
+    private static string ResolveLabelSerial(ProgrammingRecordDocument record)
+    {
+        var authCode = record.ProgrammingData?.Rfid?.AuthCode;
+        if (!string.IsNullOrWhiteSpace(authCode))
+        {
+            return authCode.Trim().ToUpperInvariant();
+        }
+
+        if (!string.IsNullOrWhiteSpace(record.VerificationData?.RfidPayloadText))
+        {
+            return LegacyTagCodec.DecodePayload(record.VerificationData.RfidPayloadText).AuthCode;
+        }
+
+        return string.Empty;
     }
 
     private static string RequireField(

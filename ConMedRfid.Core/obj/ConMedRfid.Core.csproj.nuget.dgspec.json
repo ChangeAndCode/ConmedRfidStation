@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Conmed\\conmedRfidDesktop\\ConMedRfid.Core\\ConMedRfid.Core.csproj": {}
+    "c:\\Conmed\\conmedRfidDesktop\\ConMedRfid.Core\\ConMedRfid.Core.csproj": {}
   },
   "projects": {
-    "C:\\Conmed\\conmedRfidDesktop\\ConMedRfid.Core\\ConMedRfid.Core.csproj": {
+    "c:\\Conmed\\conmedRfidDesktop\\ConMedRfid.Core\\ConMedRfid.Core.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Conmed\\conmedRfidDesktop\\ConMedRfid.Core\\ConMedRfid.Core.csproj",
+        "projectUniqueName": "c:\\Conmed\\conmedRfidDesktop\\ConMedRfid.Core\\ConMedRfid.Core.csproj",
         "projectName": "ConMedRfid.Core",
-        "projectPath": "C:\\Conmed\\conmedRfidDesktop\\ConMedRfid.Core\\ConMedRfid.Core.csproj",
-        "packagesPath": "C:\\Users\\rober\\AppData\\Local\\Temp\\cursor-sandbox-cache\\ff76c3a8bbf77069af68795d8080b636\\nuget",
-        "outputPath": "C:\\Conmed\\conmedRfidDesktop\\ConMedRfid.Core\\obj\\",
+        "projectPath": "c:\\Conmed\\conmedRfidDesktop\\ConMedRfid.Core\\ConMedRfid.Core.csproj",
+        "packagesPath": "C:\\Users\\rober\\.nuget\\packages\\",
+        "outputPath": "c:\\Conmed\\conmedRfidDesktop\\ConMedRfid.Core\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
           "C:\\Users\\rober\\AppData\\Roaming\\NuGet\\NuGet.Config",

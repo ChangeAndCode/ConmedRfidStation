@@ -13,7 +13,7 @@ public sealed class ActiveServiceOrderService
         "No hay una orden de servicio activa en planta. El supervisor debe crear una orden abierta.";
 
     public const string MultipleOpenOrdersMessage =
-        "Hay mas de una orden abierta; trabaja la mas antigua hasta completarla.";
+        "Hay mas de una orden abierta; trabaja la mas antigua con material disponible.";
 
     private readonly ServiceOrderRepository _orders;
     private readonly ServiceOrderProgrammingService _programming;

@@ -37,6 +37,7 @@ public partial class MainWindow : Window
         CatalogsTab.Visibility = isAdmin ? Visibility.Visible : Visibility.Collapsed;
         OrdersTab.Visibility = isAdmin || isSupervisor ? Visibility.Visible : Visibility.Collapsed;
         ReportsTab.Visibility = isAdmin || isSupervisor ? Visibility.Visible : Visibility.Collapsed;
+        LabelHistoryTab.Visibility = isAdmin || isSupervisor ? Visibility.Visible : Visibility.Collapsed;
         WriteTab.Visibility = isAdmin ? Visibility.Visible : Visibility.Collapsed;
         VerifyTab.Visibility = isAdmin ? Visibility.Visible : Visibility.Collapsed;
 

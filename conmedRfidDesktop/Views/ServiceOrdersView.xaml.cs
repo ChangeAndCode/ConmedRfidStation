@@ -21,7 +21,7 @@ public partial class ServiceOrdersView : UserControl
     public ServiceOrdersView()
     {
         InitializeComponent();
-        FilterStatusCombo.ItemsSource = new[] { "Todos", "open", "blocked", "closed" };
+        FilterStatusCombo.ItemsSource = new[] { "Todos", "open", "paused", "blocked", "closed" };
         FilterStatusCombo.SelectedIndex = 0;
         CreateModeCombo.ItemsSource = new[]
         {
@@ -30,7 +30,12 @@ public partial class ServiceOrdersView : UserControl
             ServiceOrderReadingModes.DoubleScan,
         };
         CreateModeCombo.SelectedIndex = 0;
-        EditStatusCombo.ItemsSource = new[] { ServiceOrderStatuses.Open, ServiceOrderStatuses.Closed };
+        EditStatusCombo.ItemsSource = new[]
+        {
+            ServiceOrderStatuses.Open,
+            ServiceOrderStatuses.Paused,
+            ServiceOrderStatuses.Closed,
+        };
     }
 
     private async void ServiceOrdersView_Loaded(object sender, RoutedEventArgs e)
@@ -99,6 +104,7 @@ public partial class ServiceOrdersView : UserControl
             _selectedOrderId = null;
             EditQuantityTextBox.Text = string.Empty;
             EditNotesTextBox.Text = string.Empty;
+            UpdateOrderActionButtons(null);
             return;
         }
 
@@ -106,6 +112,16 @@ public partial class ServiceOrdersView : UserControl
         EditQuantityTextBox.Text = row.Quantity.ToString(CultureInfo.InvariantCulture);
         EditNotesTextBox.Text = row.Notes ?? string.Empty;
         EditStatusCombo.SelectedItem = row.Status;
+        UpdateOrderActionButtons(row);
+    }
+
+    private void UpdateOrderActionButtons(ServiceOrderRow? row)
+    {
+        var status = row?.Status;
+        PauseOrderButton.IsEnabled = string.Equals(status, ServiceOrderStatuses.Open, StringComparison.Ordinal);
+        ResumeOrderButton.IsEnabled = string.Equals(status, ServiceOrderStatuses.Paused, StringComparison.Ordinal);
+        CancelOrderButton.IsEnabled = string.Equals(status, ServiceOrderStatuses.Open, StringComparison.Ordinal)
+            || string.Equals(status, ServiceOrderStatuses.Paused, StringComparison.Ordinal);
     }
 
     private async void ResolveGs1_Click(object sender, RoutedEventArgs e)
@@ -194,6 +210,7 @@ public partial class ServiceOrdersView : UserControl
             CreateManualDateTextBox.Clear();
             CreateManualLotTextBox.Clear();
             _createCatalogResolution = null;
+            UpdateResolvedCaptureDisplay(mode);
             UpdateCreateOrderButtonState();
             await ReloadAsync();
         }
@@ -226,6 +243,44 @@ public partial class ServiceOrdersView : UserControl
                 AppSession.CurrentActor);
 
             SetStatus("Orden actualizada", Brushes.DarkGreen);
+            await ReloadAsync();
+        }
+        catch (Exception ex)
+        {
+            SetStatus(ex.Message, Brushes.DarkRed);
+        }
+    }
+
+    private async void PauseOrder_Click(object sender, RoutedEventArgs e) =>
+        await ChangeOrderStatusAsync(
+            "Orden pausada",
+            orderId => _orders.PauseAsync(orderId, AppSession.CurrentActor));
+
+    private async void ResumeOrder_Click(object sender, RoutedEventArgs e) =>
+        await ChangeOrderStatusAsync(
+            "Orden reanudada",
+            orderId => _orders.ResumeAsync(orderId, AppSession.CurrentActor));
+
+    private async void CancelOrder_Click(object sender, RoutedEventArgs e) =>
+        await ChangeOrderStatusAsync(
+            "Orden cancelada",
+            orderId => _orders.CancelAsync(orderId, AppSession.CurrentActor));
+
+    private async Task ChangeOrderStatusAsync(
+        string successMessage,
+        Func<string, Task<ServiceOrderDocument>> action)
+    {
+        try
+        {
+            EnsureCanManageOrders();
+
+            if (string.IsNullOrWhiteSpace(_selectedOrderId))
+            {
+                throw new InvalidOperationException("Selecciona una orden");
+            }
+
+            await action(_selectedOrderId);
+            SetStatus(successMessage, Brushes.DarkGreen);
             await ReloadAsync();
         }
         catch (Exception ex)
@@ -319,7 +374,7 @@ public partial class ServiceOrdersView : UserControl
         try
         {
             var status = FilterStatusCombo.SelectedItem as string;
-            var filters = status is "open" or "blocked" or "closed"
+            var filters = status is "open" or "paused" or "blocked" or "closed"
                 ? new ServiceOrderListFilters(Status: status)
                 : new ServiceOrderListFilters();
 
@@ -367,6 +422,12 @@ public partial class ServiceOrdersView : UserControl
         CreateManualDateTextBox.Visibility = manualFieldVisibility;
         CreateManualLotLabel.Visibility = manualFieldVisibility;
         CreateManualLotTextBox.Visibility = manualFieldVisibility;
+        var resolvedFieldVisibility = isManual ? Visibility.Collapsed : Visibility.Visible;
+        CreateResolvedDateLabel.Visibility = resolvedFieldVisibility;
+        CreateResolvedDateTextBox.Visibility = resolvedFieldVisibility;
+        CreateResolvedLotLabel.Visibility = resolvedFieldVisibility;
+        CreateResolvedLotTextBox.Visibility = resolvedFieldVisibility;
+        UpdateResolvedCaptureDisplay(mode);
         CreateGs1SecondLabel.Visibility = isDouble ? Visibility.Visible : Visibility.Collapsed;
         CreateGs1SecondScanTextBox.Visibility = isDouble ? Visibility.Visible : Visibility.Collapsed;
         Grid.SetRow(ResolveGs1Button, isDouble ? 2 : 1);
@@ -407,6 +468,19 @@ public partial class ServiceOrdersView : UserControl
         }
     }
 
+    private void UpdateResolvedCaptureDisplay(string mode)
+    {
+        if (mode is not (ServiceOrderReadingModes.SingleScan or ServiceOrderReadingModes.DoubleScan))
+        {
+            CreateResolvedDateTextBox.Text = string.Empty;
+            CreateResolvedLotTextBox.Text = string.Empty;
+            return;
+        }
+
+        CreateResolvedDateTextBox.Text = _createCatalogResolution?.ExpectedManufactureDate ?? string.Empty;
+        CreateResolvedLotTextBox.Text = _createCatalogResolution?.ExpectedLot ?? string.Empty;
+    }
+
     private async Task ApplyGs1ResolutionAsync(Gs1OrderCatalogResolution resolution)
     {
         _createCatalogResolution = resolution;
@@ -439,6 +513,11 @@ public partial class ServiceOrdersView : UserControl
         {
             CreateProgramCombo.SelectedItem = programs.FirstOrDefault(program =>
                 string.Equals(program.Value, resolution.RfidProgram, StringComparison.OrdinalIgnoreCase));
+        }
+
+        if (CreateModeCombo.SelectedItem is string mode)
+        {
+            UpdateResolvedCaptureDisplay(mode);
         }
     }
 

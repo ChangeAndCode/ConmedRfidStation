@@ -30,6 +30,8 @@ public partial class WriteStationView : UserControl
     private bool _gs1Validated;
     private bool _awaitingGs1Scan;
     private bool _gs1ScanSubmitInProgress;
+    private bool _serialGs1SessionActive;
+    private string? _serialGs1OrderId;
     private string? _doubleScanFirstBarcode;
     private readonly DispatcherTimer _gs1ScanDebounceTimer;
 
@@ -43,6 +45,18 @@ public partial class WriteStationView : UserControl
         };
         _gs1ScanDebounceTimer.Tick += Gs1ScanDebounceTimer_Tick;
         RefreshPorts();
+        IsVisibleChanged += WriteStationView_IsVisibleChanged;
+    }
+
+    public Task ReloadFromDatabaseAsync(bool refreshStatus = true) =>
+        ReloadDataAsync(refreshStatus);
+
+    private async void WriteStationView_IsVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)
+    {
+        if (IsLoaded && e.NewValue is true)
+        {
+            await ReloadDataAsync();
+        }
     }
 
     private void Gs1ScanDebounceTimer_Tick(object? sender, EventArgs e)
@@ -101,7 +115,13 @@ public partial class WriteStationView : UserControl
         ActiveOrderProgressTextBlock.Text =
             $"Modo: {_activeOrder.Order.ReadingMode} | Cantidad objetivo: {_activeOrder.Order.Quantity}";
         UpdateProgrammingCounter();
-        ResetGs1Validation();
+        var preserveSerialSession = _serialGs1SessionActive
+            && resolution.Active.Order.Id == _serialGs1OrderId;
+        if (!preserveSerialSession)
+        {
+            ResetGs1Validation();
+        }
+
         UpdateGs1ControlsVisibility();
         UpdateActionButtons();
 
@@ -194,6 +214,8 @@ public partial class WriteStationView : UserControl
 
     private void ResetGs1Validation()
     {
+        _serialGs1SessionActive = false;
+        _serialGs1OrderId = null;
         _gs1Validated = false;
         _awaitingGs1Scan = false;
         _gs1ScanSubmitInProgress = false;
@@ -203,6 +225,25 @@ public partial class WriteStationView : UserControl
         Gs1ScanTextBox.Clear();
         Gs1ScanCaptureTextBox.Clear();
         _gs1ScanDebounceTimer.Stop();
+    }
+
+    private void ArmGs1ScanListening()
+    {
+        var order = RequireSelectedOrder();
+        _gs1Validated = false;
+        _awaitingGs1Scan = true;
+        _gs1ScanSubmitInProgress = false;
+        _doubleScanFirstBarcode = null;
+        Gs1CorrectLabel.Visibility = Visibility.Collapsed;
+        Gs1ScanTextBox.Clear();
+        Gs1ScanCaptureTextBox.Clear();
+        _gs1ScanDebounceTimer.Stop();
+        Gs1PromptTextBlock.Text = order.ReadingMode == ServiceOrderReadingModes.DoubleScan
+            ? "Escanea el 1er codigo GS1"
+            : "Escanea el codigo GS1";
+        Gs1PromptTextBlock.Visibility = Visibility.Visible;
+        Gs1ScanCaptureTextBox.Focus();
+        UpdateActionButtons();
     }
 
     private void LeerCodigo_Click(object sender, RoutedEventArgs e)
@@ -216,20 +257,28 @@ public partial class WriteStationView : UserControl
             }
 
             ResetGs1Validation();
-            _awaitingGs1Scan = true;
-            Gs1PromptTextBlock.Text = order.ReadingMode == ServiceOrderReadingModes.DoubleScan
-                ? "Escanea el 1er codigo GS1"
-                : "Escanea el codigo GS1";
-            Gs1PromptTextBlock.Visibility = Visibility.Visible;
-            Gs1ScanTextBox.Clear();
-            Gs1ScanCaptureTextBox.Clear();
-            Gs1ScanCaptureTextBox.Focus();
-            UpdateActionButtons();
+            _serialGs1SessionActive = true;
+            _serialGs1OrderId = order.Id;
+            ArmGs1ScanListening();
         }
         catch (Exception ex)
         {
             SetStatus(ex.Message, Brushes.DarkRed);
         }
+    }
+
+    private void TryRearmSerialGs1ScanAfterWrite(ServiceOrderDocument serviceOrder)
+    {
+        if (_serialGs1SessionActive
+            && string.Equals(_serialGs1OrderId, serviceOrder.Id, StringComparison.Ordinal)
+            && _activeOrder?.Progress.RemainingToProgram > 0
+            && serviceOrder.ReadingMode is not ServiceOrderReadingModes.Manual)
+        {
+            ArmGs1ScanListening();
+            return;
+        }
+
+        ResetGs1Validation();
     }
 
     private void Gs1ScanCaptureTextBox_KeyDown(object sender, KeyEventArgs e)
@@ -533,6 +582,11 @@ public partial class WriteStationView : UserControl
             var tagId = _rfid.ReadTagId();
             TagIdTextBox.Text = tagId;
 
+            await _records.EnsureTagAvailableForProgrammingAsync(
+                tagId,
+                serviceOrder.Id,
+                TryReadAuthCodeFromTag(tagId));
+
             var session = _programming.PrepareProgrammingSession(
                 mapping,
                 lifeConfig,
@@ -571,9 +625,9 @@ public partial class WriteStationView : UserControl
                 DateCodeTextBox.Clear();
             }
 
-            ResetGs1Validation();
             UpdateGs1ControlsVisibility();
             await ReloadDataAsync(refreshStatus: false);
+            TryRearmSerialGs1ScanAfterWrite(serviceOrder);
             UpdateProgrammingCounter();
             UpdateActionButtons();
             SetStatus("WRITE COMPLETE", Brushes.DarkGreen);
@@ -814,6 +868,18 @@ public partial class WriteStationView : UserControl
         if (!_rfid.IsOpen || !string.Equals(_rfid.PortName, portName, StringComparison.OrdinalIgnoreCase))
         {
             _rfid.PortName = portName;
+        }
+    }
+
+    private string? TryReadAuthCodeFromTag(string tagId)
+    {
+        try
+        {
+            return LegacyTagCodec.DecodePayload(_rfid.ReadTagData(tagId)).AuthCode;
+        }
+        catch
+        {
+            return null;
         }
     }
 

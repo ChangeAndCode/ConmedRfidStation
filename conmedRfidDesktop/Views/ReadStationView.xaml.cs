@@ -29,6 +29,18 @@ public partial class ReadStationView : UserControl
         InitializeComponent();
         _programming = AppServices.CreateProgrammingService(_rfid);
         RefreshPorts();
+        IsVisibleChanged += ReadStationView_IsVisibleChanged;
+    }
+
+    public Task ReloadFromDatabaseAsync(bool refreshStatus = true) =>
+        ReloadDataAsync(refreshStatus);
+
+    private async void ReadStationView_IsVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)
+    {
+        if (IsLoaded && e.NewValue is true)
+        {
+            await ReloadDataAsync();
+        }
     }
 
     private async void ReadStationView_Loaded(object sender, RoutedEventArgs e) =>
@@ -38,6 +50,7 @@ public partial class ReadStationView : UserControl
     {
         try
         {
+            AppServices.RefreshMongoConnection();
             await MongoDbConnectionProbe.EnsureAvailableAsync(
                 AppServices.MongoSettings.ConnectionString,
                 AppServices.MongoSettings.DatabaseName);
@@ -281,6 +294,25 @@ public partial class ReadStationView : UserControl
             var snapshot = _rfid.ReadTagSnapshot();
             TagIdTextBox.Text = snapshot.TagId;
 
+            await _records.EnsureTagBelongsToActiveServiceOrderForVerificationAsync(
+                snapshot.TagId,
+                _activeOrder!.Order.Id,
+                _activeOrder.Order.Folio);
+
+            if (await _records.IsTagVerifiedAsync(snapshot.TagId))
+            {
+                throw new InvalidOperationException("Esta etiqueta ya fue verificada anteriormente.");
+            }
+
+            var matchingRecord = await _records.FindProgrammedByTagIdForServiceOrderAsync(
+                snapshot.TagId,
+                _activeOrder!.Order.Id);
+            if (matchingRecord is null)
+            {
+                throw new InvalidOperationException(
+                    "Esta etiqueta no corresponde a un registro programado pendiente de la orden activa.");
+            }
+
             var decoded = LegacyTagCodec.DecodePayload(snapshot.PayloadHex);
             AuthCodeTextBox.Text = decoded.AuthCode;
             LotTextBox.Text = decoded.Lot;
@@ -299,10 +331,10 @@ public partial class ReadStationView : UserControl
                 return;
             }
 
-            EnsureRecordMatchesDecoded(recordOption.Record, decoded);
+            EnsureRecordMatchesDecoded(matchingRecord, decoded);
 
             await _records.MarkVerifiedAsync(
-                recordOption.Record.Id,
+                matchingRecord.Id,
                 new ProgrammingVerificationDocument
                 {
                     TagId = snapshot.TagId,
@@ -317,12 +349,12 @@ public partial class ReadStationView : UserControl
                     },
                 });
 
-            if (!string.IsNullOrWhiteSpace(recordOption.Record.ServiceOrderId))
+            if (!string.IsNullOrWhiteSpace(matchingRecord.ServiceOrderId))
             {
-                await _serviceOrders.CloseIfVerificationCompletedAsync(recordOption.Record.ServiceOrderId);
+                await _serviceOrders.CloseIfVerificationCompletedAsync(matchingRecord.ServiceOrderId);
                 await VerificationReportWorkflow.TryOfferReportAfterVerificationAsync(
                     Window.GetWindow(this),
-                    recordOption.Record.ServiceOrderId);
+                    matchingRecord.ServiceOrderId);
             }
 
             var successMessage = verification.Message;

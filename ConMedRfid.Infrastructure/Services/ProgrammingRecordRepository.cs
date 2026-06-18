@@ -48,10 +48,164 @@ public sealed class ProgrammingRecordRepository
             .FirstOrDefaultAsync(cancellationToken);
     }
 
+    public async Task<bool> ExistsProgrammedOrVerifiedByTagIdAsync(
+        string tagId,
+        CancellationToken cancellationToken = default)
+    {
+        var normalizedTagId = NormalizeTagId(tagId);
+        if (normalizedTagId.Length == 0)
+        {
+            return false;
+        }
+
+        var records = await _context.ProgrammingRecords
+            .Find(record =>
+                record.Status == ProgrammingRecordStatuses.Programmed
+                || record.Status == ProgrammingRecordStatuses.Verified)
+            .ToListAsync(cancellationToken);
+
+        return records.Any(record => TagIdMatches(record, normalizedTagId));
+    }
+
+    public async Task<ProgrammingRecordDocument?> FindProgrammedOrVerifiedByTagIdAsync(
+        string tagId,
+        CancellationToken cancellationToken = default)
+    {
+        var normalizedTagId = NormalizeTagId(tagId);
+        if (normalizedTagId.Length == 0)
+        {
+            return null;
+        }
+
+        var records = await _context.ProgrammingRecords
+            .Find(record =>
+                record.Status == ProgrammingRecordStatuses.Programmed
+                || record.Status == ProgrammingRecordStatuses.Verified)
+            .ToListAsync(cancellationToken);
+
+        return records.FirstOrDefault(record => TagIdMatches(record, normalizedTagId));
+    }
+
+    public async Task EnsureTagAvailableForProgrammingAsync(
+        string tagId,
+        string serviceOrderId,
+        string? tagAuthCodeFromChip = null,
+        CancellationToken cancellationToken = default)
+    {
+        var existing = await FindProgrammedOrVerifiedByTagIdAsync(tagId, cancellationToken);
+        if (existing is null)
+        {
+            return;
+        }
+
+        if (string.Equals(existing.ServiceOrderId, serviceOrderId, StringComparison.Ordinal))
+        {
+            throw new InvalidOperationException(
+                "Esta etiqueta RFID ya fue programada anteriormente. Use otra etiqueta."
+                + ResolveBfcAuthCodeSuffix(tagAuthCodeFromChip, existing));
+        }
+
+        throw new InvalidOperationException(
+            $"Esta etiqueta ya pertenece a la orden {ResolveServiceOrderLabel(existing)}. Use otra etiqueta."
+            + ResolveBfcAuthCodeSuffix(tagAuthCodeFromChip, existing));
+    }
+
+    public async Task EnsureTagBelongsToActiveServiceOrderForVerificationAsync(
+        string tagId,
+        string serviceOrderId,
+        string activeOrderFolio,
+        CancellationToken cancellationToken = default)
+    {
+        var existing = await FindProgrammedOrVerifiedByTagIdAsync(tagId, cancellationToken);
+        if (existing is null
+            || string.Equals(existing.ServiceOrderId, serviceOrderId, StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        throw new InvalidOperationException(
+            $"Esta etiqueta pertenece a la orden {ResolveServiceOrderLabel(existing)}, no a la orden activa {activeOrderFolio}.");
+    }
+
+    private static string ResolveServiceOrderLabel(ProgrammingRecordDocument record) =>
+        string.IsNullOrWhiteSpace(record.ServiceOrderFolio)
+            ? record.ServiceOrderId ?? "otra orden"
+            : record.ServiceOrderFolio.Trim();
+
+    private static string ResolveBfcAuthCodeSuffix(
+        string? tagAuthCodeFromChip,
+        ProgrammingRecordDocument? record)
+    {
+        var authCode = tagAuthCodeFromChip;
+        if (string.IsNullOrWhiteSpace(authCode) && record is not null)
+        {
+            authCode = record.ProgrammingData?.Rfid?.AuthCode;
+            if (string.IsNullOrWhiteSpace(authCode)
+                && !string.IsNullOrWhiteSpace(record.VerificationData?.RfidPayloadText))
+            {
+                authCode = LegacyTagCodec.DecodePayload(record.VerificationData.RfidPayloadText).AuthCode;
+            }
+        }
+
+        return string.IsNullOrWhiteSpace(authCode)
+            ? string.Empty
+            : $" BFC Auth Code: {authCode.Trim().ToUpperInvariant()}.";
+    }
+
+    public async Task<bool> IsTagVerifiedAsync(
+        string tagId,
+        CancellationToken cancellationToken = default)
+    {
+        var normalizedTagId = NormalizeTagId(tagId);
+        if (normalizedTagId.Length == 0)
+        {
+            return false;
+        }
+
+        var records = await _context.ProgrammingRecords
+            .Find(record => record.Status == ProgrammingRecordStatuses.Verified)
+            .ToListAsync(cancellationToken);
+
+        return records.Any(record => TagIdMatches(record, normalizedTagId));
+    }
+
+    public async Task<ProgrammingRecordDocument?> FindProgrammedByTagIdForServiceOrderAsync(
+        string tagId,
+        string serviceOrderId,
+        CancellationToken cancellationToken = default)
+    {
+        var normalizedTagId = NormalizeTagId(tagId);
+        if (normalizedTagId.Length == 0)
+        {
+            return null;
+        }
+
+        var records = await _context.ProgrammingRecords
+            .Find(record =>
+                record.ServiceOrderId == serviceOrderId
+                && record.Status == ProgrammingRecordStatuses.Programmed)
+            .ToListAsync(cancellationToken);
+
+        return records.FirstOrDefault(record => TagIdMatches(record, normalizedTagId));
+    }
+
     public async Task<ProgrammingRecordDocument> CompleteProgrammingAsync(
         CompleteProgrammingRecordInput input,
         CancellationToken cancellationToken = default)
     {
+        if (!string.IsNullOrWhiteSpace(input.ServiceOrderId))
+        {
+            await EnsureTagAvailableForProgrammingAsync(
+                input.TagId,
+                input.ServiceOrderId,
+                cancellationToken: cancellationToken);
+        }
+        else if (await ExistsProgrammedOrVerifiedByTagIdAsync(input.TagId, cancellationToken))
+        {
+            throw new InvalidOperationException(
+                "Esta etiqueta RFID ya fue programada anteriormente. Use otra etiqueta.");
+        }
+
         var now = DateTime.UtcNow;
         var programmingData = new ProgrammingExecutionDocument
         {
@@ -242,6 +396,20 @@ public sealed class ProgrammingRecordRepository
         ProgrammingVerificationDocument? verification = null,
         CancellationToken cancellationToken = default)
     {
+        var existing = await FindByIdAsync(id, cancellationToken)
+            ?? throw new InvalidOperationException("El registro de programacion no existe");
+
+        if (existing.Status == ProgrammingRecordStatuses.Verified)
+        {
+            throw new InvalidOperationException("Esta etiqueta ya fue verificada anteriormente.");
+        }
+
+        if (verification?.TagId is { Length: > 0 } tagId
+            && await IsTagVerifiedAsync(tagId, cancellationToken))
+        {
+            throw new InvalidOperationException("Esta etiqueta ya fue verificada anteriormente.");
+        }
+
         var update = Builders<ProgrammingRecordDocument>.Update
             .Set(record => record.Status, ProgrammingRecordStatuses.Verified)
             .Set(record => record.VerifiedAt, DateTime.UtcNow)
@@ -257,5 +425,27 @@ public sealed class ProgrammingRecordRepository
             record => record.Id == id,
             update,
             cancellationToken: cancellationToken);
+    }
+
+    private static string NormalizeTagId(string tagId) =>
+        tagId
+            .Replace(":", string.Empty, StringComparison.Ordinal)
+            .Replace("-", string.Empty, StringComparison.Ordinal)
+            .Replace(" ", string.Empty, StringComparison.Ordinal)
+            .Trim()
+            .ToUpperInvariant();
+
+    private static bool TagIdMatches(ProgrammingRecordDocument record, string normalizedTagId)
+    {
+        var programmedTagId = record.ProgrammingData?.Rfid?.TagId;
+        if (!string.IsNullOrWhiteSpace(programmedTagId)
+            && NormalizeTagId(programmedTagId) == normalizedTagId)
+        {
+            return true;
+        }
+
+        var verifiedTagId = record.VerificationData?.TagId;
+        return !string.IsNullOrWhiteSpace(verifiedTagId)
+            && NormalizeTagId(verifiedTagId) == normalizedTagId;
     }
 }

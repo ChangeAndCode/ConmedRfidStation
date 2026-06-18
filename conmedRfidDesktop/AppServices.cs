@@ -30,6 +30,8 @@ public static class AppServices
     public static ResponsibleCatalogService ResponsibleCatalog { get; } = new(MongoContext);
     public static PrintInterruptionCatalogService PrintInterruptionCatalog { get; } = new(MongoContext);
 
+    public static void RefreshMongoConnection() => MongoContext.RefreshConnection();
+
     public static TagProgrammingService CreateProgrammingService(RfidSerialService rfid) =>
         new(rfid);
 }

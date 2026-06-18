@@ -166,17 +166,85 @@ public sealed class ServiceOrderManagementService
         if (!string.IsNullOrWhiteSpace(input.Status))
         {
             var status = input.Status.Trim().ToLowerInvariant();
-            if (status is not (ServiceOrderStatuses.Open or ServiceOrderStatuses.Closed))
+            if (status is not (
+                ServiceOrderStatuses.Open
+                or ServiceOrderStatuses.Paused
+                or ServiceOrderStatuses.Closed))
             {
-                throw new InvalidOperationException("El status solo permite open o closed");
+                throw new InvalidOperationException("El status solo permite open, paused o closed");
             }
 
+            EnsureStatusTransition(order.Status, status);
             order.Status = status;
         }
 
         ApplyAudit(order, actor, isCreate: false);
         await _orders.ReplaceAsync(order, cancellationToken);
         return order;
+    }
+
+    public Task<ServiceOrderDocument> PauseAsync(
+        string id,
+        AuthActor? actor = null,
+        CancellationToken cancellationToken = default) =>
+        UpdateAsync(
+            id,
+            new UpdateServiceOrderInput(null, null, ServiceOrderStatuses.Paused),
+            actor,
+            cancellationToken);
+
+    public Task<ServiceOrderDocument> ResumeAsync(
+        string id,
+        AuthActor? actor = null,
+        CancellationToken cancellationToken = default) =>
+        UpdateAsync(
+            id,
+            new UpdateServiceOrderInput(null, null, ServiceOrderStatuses.Open),
+            actor,
+            cancellationToken);
+
+    public Task<ServiceOrderDocument> CancelAsync(
+        string id,
+        AuthActor? actor = null,
+        CancellationToken cancellationToken = default) =>
+        UpdateAsync(
+            id,
+            new UpdateServiceOrderInput(null, null, ServiceOrderStatuses.Closed),
+            actor,
+            cancellationToken);
+
+    private static void EnsureStatusTransition(string currentStatus, string nextStatus)
+    {
+        if (string.Equals(currentStatus, nextStatus, StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        if (string.Equals(currentStatus, ServiceOrderStatuses.Closed, StringComparison.Ordinal))
+        {
+            throw new InvalidOperationException("La orden cerrada no puede cambiar de status");
+        }
+
+        if (string.Equals(currentStatus, ServiceOrderStatuses.Blocked, StringComparison.Ordinal))
+        {
+            throw new InvalidOperationException(
+                "La orden bloqueada debe resolverse desde solicitudes de cambio antes de pausar o cerrar");
+        }
+
+        var allowed = (currentStatus, nextStatus) switch
+        {
+            (ServiceOrderStatuses.Open, ServiceOrderStatuses.Paused) => true,
+            (ServiceOrderStatuses.Open, ServiceOrderStatuses.Closed) => true,
+            (ServiceOrderStatuses.Paused, ServiceOrderStatuses.Open) => true,
+            (ServiceOrderStatuses.Paused, ServiceOrderStatuses.Closed) => true,
+            _ => false,
+        };
+
+        if (!allowed)
+        {
+            throw new InvalidOperationException(
+                $"No se puede cambiar la orden de {currentStatus} a {nextStatus}");
+        }
     }
 
     public async Task CloseIfVerificationCompletedAsync(

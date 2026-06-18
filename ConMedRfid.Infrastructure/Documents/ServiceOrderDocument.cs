@@ -6,6 +6,7 @@ namespace ConMedRfid.Infrastructure.Documents;
 public static class ServiceOrderStatuses
 {
     public const string Open = "open";
+    public const string Paused = "paused";
     public const string Blocked = "blocked";
     public const string Closed = "closed";
 }

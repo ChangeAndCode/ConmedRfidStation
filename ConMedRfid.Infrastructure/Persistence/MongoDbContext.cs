@@ -10,6 +10,9 @@ public sealed class MongoDbContext
     private static readonly object ConventionLock = new();
     private static bool _conventionsRegistered;
 
+    private readonly MongoDbSettings _settings;
+    private string _activeConnectionString = string.Empty;
+
     static MongoDbContext()
     {
         EnsureCamelCaseConventions();
@@ -17,10 +20,21 @@ public sealed class MongoDbContext
 
     public MongoDbContext(MongoDbSettings settings)
     {
+        _settings = settings;
         EnsureCamelCaseConventions();
+        RefreshConnection();
+    }
 
-        var client = new MongoClient(settings.ConnectionString);
-        Database = client.GetDatabase(settings.DatabaseName);
+    public void RefreshConnection()
+    {
+        var connectionString = _settings.ConnectionString;
+        if (string.Equals(_activeConnectionString, connectionString, StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
+        var client = new MongoClient(connectionString);
+        Database = client.GetDatabase(_settings.DatabaseName);
         PartConfigs = Database.GetCollection<PartConfigDocument>(MongoCollectionNames.PartConfigs);
         ServiceOrders = Database.GetCollection<ServiceOrderDocument>(MongoCollectionNames.ServiceOrders);
         ProgrammingRecords = Database.GetCollection<ProgrammingRecordDocument>(MongoCollectionNames.ProgrammingRecords);
@@ -36,23 +50,24 @@ public sealed class MongoDbContext
         Responsibles = Database.GetCollection<ResponsibleDocument>(MongoCollectionNames.Responsibles);
         ServiceOrderChangeRequests = Database.GetCollection<ServiceOrderChangeRequestDocument>(
             MongoCollectionNames.ServiceOrderChangeRequests);
+        _activeConnectionString = connectionString;
     }
 
-    public IMongoDatabase Database { get; }
-    public IMongoCollection<PartConfigDocument> PartConfigs { get; }
-    public IMongoCollection<ServiceOrderDocument> ServiceOrders { get; }
-    public IMongoCollection<ProgrammingRecordDocument> ProgrammingRecords { get; }
-    public IMongoCollection<ManualReadDocument> ManualReads { get; }
-    public IMongoCollection<SingleScanReadDocument> SingleScanReads { get; }
-    public IMongoCollection<DoubleScanReadDocument> DoubleScanReads { get; }
-    public IMongoCollection<UserDocument> Users { get; }
-    public IMongoCollection<GtinDocument> Gtins { get; }
-    public IMongoCollection<RfidProgramDocument> RfidPrograms { get; }
-    public IMongoCollection<VerificationReportDocument> VerificationReports { get; }
-    public IMongoCollection<PrintInterruptionDocument> PrintInterruptions { get; }
-    public IMongoCollection<ReportResponsiblesDocument> ReportResponsibles { get; }
-    public IMongoCollection<ResponsibleDocument> Responsibles { get; }
-    public IMongoCollection<ServiceOrderChangeRequestDocument> ServiceOrderChangeRequests { get; }
+    public IMongoDatabase Database { get; private set; } = null!;
+    public IMongoCollection<PartConfigDocument> PartConfigs { get; private set; } = null!;
+    public IMongoCollection<ServiceOrderDocument> ServiceOrders { get; private set; } = null!;
+    public IMongoCollection<ProgrammingRecordDocument> ProgrammingRecords { get; private set; } = null!;
+    public IMongoCollection<ManualReadDocument> ManualReads { get; private set; } = null!;
+    public IMongoCollection<SingleScanReadDocument> SingleScanReads { get; private set; } = null!;
+    public IMongoCollection<DoubleScanReadDocument> DoubleScanReads { get; private set; } = null!;
+    public IMongoCollection<UserDocument> Users { get; private set; } = null!;
+    public IMongoCollection<GtinDocument> Gtins { get; private set; } = null!;
+    public IMongoCollection<RfidProgramDocument> RfidPrograms { get; private set; } = null!;
+    public IMongoCollection<VerificationReportDocument> VerificationReports { get; private set; } = null!;
+    public IMongoCollection<PrintInterruptionDocument> PrintInterruptions { get; private set; } = null!;
+    public IMongoCollection<ReportResponsiblesDocument> ReportResponsibles { get; private set; } = null!;
+    public IMongoCollection<ResponsibleDocument> Responsibles { get; private set; } = null!;
+    public IMongoCollection<ServiceOrderChangeRequestDocument> ServiceOrderChangeRequests { get; private set; } = null!;
 
     private static void EnsureCamelCaseConventions()
     {

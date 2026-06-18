@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using ConMedRfid.Core.Legacy;
 using ConMedRfid.Infrastructure.Documents;
 using ConMedRfid.Infrastructure.Services;
 
@@ -44,9 +45,34 @@ public partial class VerificationReportPrintWindow : Window
         LotTextBlock.Text = _report.Lot;
         ManufactureDateTextBlock.Text = _report.ManufactureDate;
         SupervisorRepTextBlock.Text = _report.ManufacturingRepresentativeName;
-        RowsItems.ItemsSource = _report.Rows
-            .Select(row => new VerificationReportRowView(row))
-            .ToList();
+    }
+
+    private async Task BindReportRowsAsync()
+    {
+        var rows = new List<VerificationReportRowView>();
+        foreach (var row in _report.Rows)
+        {
+            var record = await AppServices.ProgrammingRecords.FindByIdAsync(row.ProgrammingRecordId);
+            var rfidTagId = record?.ProgrammingData?.Rfid?.TagId
+                ?? record?.VerificationData?.TagId
+                ?? record?.VerificationData?.RfidPayload?.TagId
+                ?? string.Empty;
+
+            var bfcAuthCode = row.LabelSerial;
+            if (string.IsNullOrWhiteSpace(bfcAuthCode))
+            {
+                bfcAuthCode = record?.ProgrammingData?.Rfid?.AuthCode ?? string.Empty;
+                if (string.IsNullOrWhiteSpace(bfcAuthCode)
+                    && !string.IsNullOrWhiteSpace(record?.VerificationData?.RfidPayloadText))
+                {
+                    bfcAuthCode = LegacyTagCodec.DecodePayload(record.VerificationData.RfidPayloadText).AuthCode;
+                }
+            }
+
+            rows.Add(new VerificationReportRowView(rfidTagId, bfcAuthCode, row));
+        }
+
+        RowsItems.ItemsSource = rows;
     }
 
     private void ConfigureActions()
@@ -72,6 +98,15 @@ public partial class VerificationReportPrintWindow : Window
 
     private async void Window_Loaded(object sender, RoutedEventArgs e)
     {
+        try
+        {
+            await BindReportRowsAsync();
+        }
+        catch (Exception ex)
+        {
+            SetStatus(ex.Message, Brushes.DarkRed);
+        }
+
         if (_mode != VerificationReportPrintMode.Print || !_actions.CanMarkPrintInterrupted)
         {
             return;
@@ -202,9 +237,15 @@ public partial class VerificationReportPrintWindow : Window
         StatusTextBlock.Foreground = foreground;
     }
 
-    private sealed class VerificationReportRowView(VerificationReportRowDocument row)
+    private sealed class VerificationReportRowView(string rfidTagId, string bfcAuthCode, VerificationReportRowDocument row)
     {
-        public string ProgrammingRecordId { get; } = row.ProgrammingRecordId;
+        public string RfidTagIdDisplay { get; } = string.IsNullOrWhiteSpace(rfidTagId)
+            ? "—"
+            : rfidTagId.Trim().ToLowerInvariant();
+
+        public string BfcAuthCode { get; } = string.IsNullOrWhiteSpace(bfcAuthCode)
+            ? "—"
+            : bfcAuthCode.Trim().ToUpperInvariant();
 
         public string ProgrammedAtDisplay { get; } =
             row.ProgrammedAt.ToLocalTime().ToString("g", CultureInfo.CurrentCulture);

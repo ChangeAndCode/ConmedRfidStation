@@ -24,16 +24,16 @@ public partial class StationWindow : Window
             Title = "Estación de programación";
             HeaderTextBlock.Text = "Programación RFID";
             StationContentHost.Content = new WriteStationView();
-            RefreshProgrammingSessionUi();
+            RefreshStationSessionUi();
             return;
         }
 
         Title = "Estación de verificación";
         HeaderTextBlock.Text = "Verificación RFID";
-        ProgrammingSessionPanel.Visibility = Visibility.Collapsed;
         VerifyServerPanel.Visibility = Visibility.Visible;
         RefreshVerifyServerSummary();
         StationContentHost.Content = new ReadStationView();
+        RefreshStationSessionUi();
     }
 
     private void RefreshVerifyServerSummary()
@@ -49,8 +49,13 @@ public partial class StationWindow : Window
         VerifyServerSummaryTextBlock.Text = $"Servidor: {settings.WriteStationHost}:{port}";
     }
 
-    private void ConfigureServer_Click(object sender, RoutedEventArgs e)
+    private async void ConfigureServer_Click(object sender, RoutedEventArgs e)
     {
+        if (AppSession.Current is null && !App.ShowLogin(this))
+        {
+            return;
+        }
+
         var dialog = new VerifyStationServerDialog
         {
             Owner = this,
@@ -59,16 +64,33 @@ public partial class StationWindow : Window
         if (dialog.ShowDialog() == true)
         {
             RefreshVerifyServerSummary();
+            await RefreshStationContentAsync();
         }
     }
 
-    private void RefreshProgrammingSessionUi()
+    private void VerificationReports_Click(object sender, RoutedEventArgs e)
     {
-        if (_kind != StationKind.Write)
+        if (AppSession.Current is null && !App.ShowLogin(this))
         {
             return;
         }
 
+        var window = new Window
+        {
+            Title = "Reportes de verificacion",
+            Width = 1000,
+            Height = 700,
+            MinWidth = 860,
+            MinHeight = 560,
+            Owner = this,
+            Content = new VerificationReportsView(),
+        };
+
+        window.ShowDialog();
+    }
+
+    private void RefreshStationSessionUi()
+    {
         var user = AppSession.Current;
         var isAuthenticated = user is not null;
 
@@ -86,11 +108,11 @@ public partial class StationWindow : Window
     {
         if (App.ShowLogin(this))
         {
-            RefreshProgrammingSessionUi();
+            RefreshStationSessionUi();
         }
     }
 
-    private void AdminPanel_Click(object sender, RoutedEventArgs e)
+    private async void AdminPanel_Click(object sender, RoutedEventArgs e)
     {
         if (AppSession.Current is null)
         {
@@ -98,13 +120,28 @@ public partial class StationWindow : Window
         }
 
         App.ShowAdminPanel(this);
-        RefreshProgrammingSessionUi();
+        RefreshStationSessionUi();
+        await RefreshStationContentAsync();
     }
 
-    private void Logout_Click(object sender, RoutedEventArgs e)
+    private async Task RefreshStationContentAsync()
+    {
+        switch (StationContentHost.Content)
+        {
+            case WriteStationView writeView:
+                await writeView.ReloadFromDatabaseAsync();
+                break;
+            case ReadStationView readView:
+                await readView.ReloadFromDatabaseAsync();
+                break;
+        }
+    }
+
+    private async void Logout_Click(object sender, RoutedEventArgs e)
     {
         AppSession.Clear();
-        RefreshProgrammingSessionUi();
+        RefreshStationSessionUi();
+        await RefreshStationContentAsync();
     }
 
     private void Back_Click(object sender, RoutedEventArgs e) => Close();

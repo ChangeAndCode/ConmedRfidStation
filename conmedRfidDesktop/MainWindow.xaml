@@ -126,6 +126,10 @@
             <views:VerificationReportsView/>
         </TabItem>
 
+        <TabItem x:Name="LabelHistoryTab" Header="Etiqueta x etiqueta">
+            <views:OrderLabelHistoryView/>
+        </TabItem>
+
         <TabItem x:Name="CatalogsTab" Header="Catalogos">
             <views:CatalogAdminView/>
         </TabItem>

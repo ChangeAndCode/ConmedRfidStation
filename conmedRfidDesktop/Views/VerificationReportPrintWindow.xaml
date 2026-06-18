@@ -141,9 +141,10 @@
                             <ColumnDefinition Width="2*"/>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
 
-                        <Border Grid.Row="0" Grid.ColumnSpan="3"
+                        <Border Grid.Row="0" Grid.ColumnSpan="4"
                                 Background="#FFF2F2F2"
                                 BorderBrush="Black"
                                 BorderThickness="1,1,1,0"
@@ -153,16 +154,18 @@
                                     <ColumnDefinition Width="2*"/>
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Grid.Column="0" Text="Numero de RFID" FontWeight="Bold" FontSize="11"/>
-                                <TextBlock Grid.Column="1" Text="Programacion" FontWeight="Bold" FontSize="11"/>
-                                <TextBlock Grid.Column="2" Text="Verificacion" FontWeight="Bold" FontSize="11"/>
+                                <TextBlock Grid.Column="1" Text="BFC Auth Code" FontWeight="Bold" FontSize="11"/>
+                                <TextBlock Grid.Column="2" Text="Programacion" FontWeight="Bold" FontSize="11"/>
+                                <TextBlock Grid.Column="3" Text="Verificacion" FontWeight="Bold" FontSize="11"/>
                             </Grid>
                         </Border>
 
                         <ItemsControl x:Name="RowsItems"
                                       Grid.Row="1"
-                                      Grid.ColumnSpan="3">
+                                      Grid.ColumnSpan="4">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
                                     <Border BorderBrush="Black" BorderThickness="1,0,1,1" Padding="8,6">
@@ -171,10 +174,12 @@
                                                 <ColumnDefinition Width="2*"/>
                                                 <ColumnDefinition Width="*"/>
                                                 <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="*"/>
                                             </Grid.ColumnDefinitions>
-                                            <TextBlock Grid.Column="0" Text="{Binding ProgrammingRecordId}" FontSize="11"/>
-                                            <TextBlock Grid.Column="1" Text="{Binding ProgrammedAtDisplay}" FontSize="11"/>
-                                            <TextBlock Grid.Column="2" Text="{Binding VerifiedAtDisplay}" FontSize="11"/>
+                                            <TextBlock Grid.Column="0" Text="{Binding RfidTagIdDisplay}" FontSize="11"/>
+                                            <TextBlock Grid.Column="1" Text="{Binding BfcAuthCode}" FontSize="11"/>
+                                            <TextBlock Grid.Column="2" Text="{Binding ProgrammedAtDisplay}" FontSize="11"/>
+                                            <TextBlock Grid.Column="3" Text="{Binding VerifiedAtDisplay}" FontSize="11"/>
                                         </Grid>
                                     </Border>
                                 </DataTemplate>

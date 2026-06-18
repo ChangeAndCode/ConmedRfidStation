@@ -54,6 +54,11 @@
                                VerticalAlignment="Center"
                                Margin="0,0,12,0"
                                Foreground="#FF52525B"/>
+                    <Button x:Name="VerificationReportsButton"
+                            Content="Reportes"
+                            Padding="12,6"
+                            Margin="0,0,8,0"
+                            Click="VerificationReports_Click"/>
                     <Button x:Name="ConfigureServerButton"
                             Content="Configurar servidor"
                             Padding="12,6"
